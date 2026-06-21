@@ -1,0 +1,23 @@
+{
+  "total_instances_found": 1,
+  "total_instances_processed": 1,
+  "valid_instances": 0,
+  "excluded_instances": 1,
+  "exclusion_reasons": {
+    "No valid schedule found for any priority rule": 1
+  },
+  "rules_per_instance": 11,
+  "invalid_schedules_by_rule": {
+    "EST": 1,
+    "LFT": 1,
+    "MSLF": 1,
+    "MNSLK": 1,
+    "SPT": 1,
+    "LPT": 1,
+    "FCFS": 1,
+    "LST": 1,
+    "GRPW": 1,
+    "GRPW*": 1,
+    "MIS": 1
+  }
+}

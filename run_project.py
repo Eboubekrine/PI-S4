@@ -17,6 +17,16 @@ import subprocess
 import time
 from datetime import datetime
 
+# Configuration des variables d'environnement pour éviter les blocages de graphiques et erreurs d'encodage
+os.environ['MPLBACKEND'] = 'Agg'
+os.environ['PYTHONIOENCODING'] = 'utf-8'
+
+try:
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
+except AttributeError:
+    pass
+
 def print_banner():
     """Affiche la bannière du projet"""
     print("🚀" * 30)
@@ -73,6 +83,7 @@ def check_dependencies():
     print_step(0, "VÉRIFICATION DES DÉPENDANCES")
     
     required_packages = ['numpy', 'scikit-learn', 'matplotlib', 'pandas', 'seaborn']
+    optional_packages = ['xgboost']  # Repli automatique sur RandomForest si absent
     missing_packages = []
     
     for package in required_packages:
@@ -83,6 +94,13 @@ def check_dependencies():
             print(f"❌ {package} manquant")
             missing_packages.append(package)
     
+    for package in optional_packages:
+        try:
+            __import__(package.replace('-', '_'))
+            print(f"✅ {package} (optionnel)")
+        except ImportError:
+            print(f"⚠️  {package} non installé (optionnel — repli sur RandomForest)")
+    
     if missing_packages:
         print(f"\n📦 Installation des packages manquants...")
         for package in missing_packages:
@@ -92,7 +110,7 @@ def check_dependencies():
                 print(f"❌ Impossible d'installer {package}")
                 return False
     
-    print("✅ Toutes les dépendances sont disponibles")
+    print("✅ Toutes les dépendances requises sont disponibles")
     return True
 
 def generate_makespan_data():
@@ -100,7 +118,7 @@ def generate_makespan_data():
     print_step(1, "GÉNÉRATION DES DONNÉES MAKESPAN", 
                "Calcul des makespans pour l'entraînement ML")
     
-    success, _ = run_command("python3 makespan_calculator.py", 
+    success, _ = run_command(f"{sys.executable} makespan_calculator.py --strict", 
                            "Génération des données makespan")
     return success
 
@@ -109,7 +127,7 @@ def train_ml_model():
     print_step(2, "ENTRAÎNEMENT DU MODÈLE ML", 
                "Création du classificateur Binary Relevance")
     
-    success, _ = run_command("python3 binary_relevance_msrcpsp.py", 
+    success, _ = run_command(f"echo 1 | {sys.executable} binary_relevance_msrcpsp.py", 
                            "Entraînement du modèle ML")
     return success
 
@@ -118,7 +136,7 @@ def run_mass_tests():
     print_step(3, "TESTS MASSIFS", 
                "Tests sur plusieurs instances pour valider le système")
     
-    success, _ = run_command("python3 solution_finale.py", 
+    success, _ = run_command(f"{sys.executable} solution_finale.py", 
                            "Exécution des tests massifs")
     return success
 
@@ -128,7 +146,7 @@ def create_visualizations():
                "Génération des visualisations pour l'analyse")
     
     # Créer les graphiques automatiquement (option 4 = tout faire)
-    success, _ = run_command("echo '4' | python3 nettoyage_et_graphiques.py", 
+    success, _ = run_command(f"echo 4 | {sys.executable} nettoyage_et_graphiques.py", 
                            "Création des graphiques et nettoyage")
     return success
 
@@ -138,7 +156,7 @@ def generate_detailed_analysis():
                "Génération du rapport d'analyse détaillé")
     
     # Analyser un résultat spécifique avec graphiques (option 1)
-    success, _ = run_command("echo '1' | python3 detail_resultat_ml.py", 
+    success, _ = run_command(f"echo 1 | {sys.executable} detail_resultat_ml.py", 
                            "Analyse détaillée avec graphiques")
     return success
 

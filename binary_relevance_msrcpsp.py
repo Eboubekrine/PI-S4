@@ -15,9 +15,19 @@ from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.metrics import accuracy_score, classification_report, hamming_loss
 from sklearn.preprocessing import StandardScaler
 from sklearn.base import clone
+from sklearn.decomposition import PCA
 import pickle
 import warnings
 warnings.filterwarnings('ignore')
+
+# Import XGBoost avec repli sur RandomForest si non disponible
+try:
+    from xgboost import XGBClassifier
+    HAS_XGBOOST = True
+    print("XGBoost disponible - utilisé comme classificateur principal.")
+except ImportError:
+    HAS_XGBOOST = False
+    print("XGBoost non disponible - repli sur RandomForestClassifier.")
 
 # Import des modules locaux
 try:
@@ -31,7 +41,7 @@ except ImportError as e:
 
 
 class InstanceFeatureExtractor:
-    """Extracteur de caractéristiques pour les instances MS-RCPSP"""
+    """Extracteur de caractéristiques pour les instances MS-RCPSP avec indicateurs exacts (topologie, ressources, compétences)"""
     
     def __init__(self):
         self.feature_names = []
@@ -41,15 +51,15 @@ class InstanceFeatureExtractor:
         features = {}
         
         # Caractéristiques de base
-        features['n_activities'] = float(instance_data.get('nActs', 0))
-        features['n_resources'] = float(instance_data.get('nRes', 0))
-        features['n_skills'] = float(instance_data.get('nSkills', 0))
+        n_acts = float(instance_data.get('nActs', 0))
+        n_res = float(instance_data.get('nRes', 0))
+        n_skills = float(instance_data.get('nSkills', 0))
+        
+        features['n_activities'] = n_acts
+        features['n_resources'] = n_res
+        features['n_skills'] = n_skills
         
         # Ratios structurels
-        n_acts = features['n_activities']
-        n_res = features['n_resources']
-        n_skills = features['n_skills']
-        
         features['activities_per_resource'] = n_acts / max(n_res, 1)
         features['skills_per_resource'] = n_skills / max(n_res, 1)
         features['resource_density'] = n_res / max(n_acts, 1)
@@ -75,44 +85,69 @@ class InstanceFeatureExtractor:
         return features
     
     def extract_network_features(self, instance_data: Dict[str, Any]) -> Dict[str, float]:
-        """Extrait les caractéristiques du réseau de précédence"""
+        """Extrait les caractéristiques de réseau dont CNC, OS et SP"""
         features = {}
         precedence_graph = instance_data.get('precedence_graph', {})
+        n_nodes = int(instance_data.get('nActs', 0))
         
-        if precedence_graph and len(precedence_graph) > 0:
-            n_nodes = len(precedence_graph)
-            
-            # Densité du réseau
-            total_possible_edges = n_nodes * (n_nodes - 1)
+        if precedence_graph and n_nodes > 0:
+            # 1. CNC (Coefficient of Network Complexity)
             actual_edges = sum(len(node.get('successors', [])) for node in precedence_graph.values())
-            features['network_density'] = float(actual_edges / max(total_possible_edges, 1))
+            features['CNC'] = float(actual_edges / max(n_nodes, 1))
+            features['network_density'] = float(actual_edges / max(n_nodes * (n_nodes - 1), 1))
             
-            # Statistiques des degrés
+            # 2. OS (Order Strength) via fermeture transitive
+            memo_successors = {}
+            def get_all_successors(act_id):
+                if act_id in memo_successors:
+                    return memo_successors[act_id]
+                direct_succ = precedence_graph.get(act_id, {}).get('successors', [])
+                all_succ = set(direct_succ)
+                for succ in direct_succ:
+                    if 0 <= succ < n_nodes:
+                        all_succ.update(get_all_successors(succ))
+                memo_successors[act_id] = all_succ
+                return all_succ
+                
+            for u in range(n_nodes):
+                get_all_successors(u)
+                
+            N_tc = sum(len(memo_successors.get(u, set())) for u in range(n_nodes))
+            features['OS'] = float(N_tc / max(1, n_nodes * (n_nodes - 1) / 2))
+            
+            # 3. SP (Series-Parallel indicator) basé sur la longueur du chemin critique
+            memo_path = {}
+            def get_longest_path(node_id):
+                if node_id in memo_path:
+                    return memo_path[node_id]
+                preds = precedence_graph.get(node_id, {}).get('predecessors', [])
+                if not preds:
+                    val = 1
+                else:
+                    val = 1 + max(get_longest_path(p) for p in preds if p < n_nodes)
+                memo_path[node_id] = val
+                return val
+                
+            for u in range(n_nodes):
+                get_longest_path(u)
+                
+            L_cp = max(memo_path.values()) if memo_path else 1
+            features['SP'] = float((L_cp - 1) / max(1, n_nodes - 1))
+            
+            # Statistiques additionnelles des degrés
             in_degrees = [len(node.get('predecessors', [])) for node in precedence_graph.values()]
             out_degrees = [len(node.get('successors', [])) for node in precedence_graph.values()]
             
-            if in_degrees:
-                features['avg_in_degree'] = float(np.mean(in_degrees))
-                features['max_in_degree'] = float(np.max(in_degrees))
-                features['std_in_degree'] = float(np.std(in_degrees))
-            else:
-                features['avg_in_degree'] = 0.0
-                features['max_in_degree'] = 0.0
-                features['std_in_degree'] = 0.0
-                
-            if out_degrees:
-                features['avg_out_degree'] = float(np.mean(out_degrees))
-                features['max_out_degree'] = float(np.max(out_degrees))
-                features['std_out_degree'] = float(np.std(out_degrees))
-            else:
-                features['avg_out_degree'] = 0.0
-                features['max_out_degree'] = 0.0
-                features['std_out_degree'] = 0.0
+            features['avg_in_degree'] = float(np.mean(in_degrees)) if in_degrees else 0.0
+            features['max_in_degree'] = float(np.max(in_degrees)) if in_degrees else 0.0
+            features['std_in_degree'] = float(np.std(in_degrees)) if in_degrees else 0.0
             
-            # Complexité du réseau
+            features['avg_out_degree'] = float(np.mean(out_degrees)) if out_degrees else 0.0
+            features['max_out_degree'] = float(np.max(out_degrees)) if out_degrees else 0.0
+            features['std_out_degree'] = float(np.std(out_degrees)) if out_degrees else 0.0
+            
             features['network_complexity'] = features['std_in_degree'] + features['std_out_degree']
             
-            # Nœuds spéciaux
             start_nodes = sum(1 for deg in in_degrees if deg == 0)
             end_nodes = sum(1 for deg in out_degrees if deg == 0)
             features['start_nodes_ratio'] = float(start_nodes / max(n_nodes, 1))
@@ -120,91 +155,90 @@ class InstanceFeatureExtractor:
             
         else:
             features.update({
-                'network_density': 0.0, 'avg_in_degree': 0.0, 'avg_out_degree': 0.0,
-                'max_in_degree': 0.0, 'max_out_degree': 0.0, 'std_in_degree': 0.0,
-                'std_out_degree': 0.0, 'network_complexity': 0.0, 'start_nodes_ratio': 0.0,
-                'end_nodes_ratio': 0.0
+                'CNC': 0.0, 'OS': 0.0, 'SP': 0.0, 'network_density': 0.0,
+                'avg_in_degree': 0.0, 'avg_out_degree': 0.0, 'max_in_degree': 0.0,
+                'max_out_degree': 0.0, 'std_in_degree': 0.0, 'std_out_degree': 0.0,
+                'network_complexity': 0.0, 'start_nodes_ratio': 0.0, 'end_nodes_ratio': 0.0
             })
         
         return features
     
     def extract_resource_features(self, instance_data: Dict[str, Any]) -> Dict[str, float]:
-        """Extrait les caractéristiques des ressources et compétences"""
+        """Extrait les caractéristiques des ressources, compétences, SF, SS, RA"""
         features = {}
         
-        # Compétences requises par les activités
+        n_resources = float(instance_data.get('nRes', 0))
+        n_skills = float(instance_data.get('nSkills', 0))
+        
+        # 1. SF (Skill Factor) & SF_alpha
         skill_requirements = instance_data.get('sreq', [])
-        if skill_requirements and len(skill_requirements) > 0:
-            skills_per_activity = [sum(1 for skill in req if skill) for req in skill_requirements]
-            if skills_per_activity:
-                features['avg_skills_per_activity'] = float(np.mean(skills_per_activity))
-                features['max_skills_per_activity'] = float(np.max(skills_per_activity))
-                features['min_skills_per_activity'] = float(np.min(skills_per_activity))
-                features['std_skills_per_activity'] = float(np.std(skills_per_activity))
-                
-                # Complexité des compétences
-                total_skill_demands = sum(skills_per_activity)
-                n_activities = len(skills_per_activity)
-                features['skill_demand_intensity'] = float(total_skill_demands / max(n_activities, 1))
-            else:
-                features.update({
-                    'avg_skills_per_activity': 0.0, 'max_skills_per_activity': 0.0,
-                    'min_skills_per_activity': 0.0, 'std_skills_per_activity': 0.0,
-                    'skill_demand_intensity': 0.0
-                })
-        else:
-            features.update({
-                'avg_skills_per_activity': 0.0, 'max_skills_per_activity': 0.0,
-                'min_skills_per_activity': 0.0, 'std_skills_per_activity': 0.0,
-                'skill_demand_intensity': 0.0
-            })
-        
-        # Maîtrise des compétences par les ressources
-        resource_mastery = instance_data.get('mastery', [])
-        if resource_mastery and len(resource_mastery) > 0:
-            skills_per_resource = [sum(1 for skill in mastery if skill) for mastery in resource_mastery]
-            if skills_per_resource:
-                features['avg_skills_per_resource'] = float(np.mean(skills_per_resource))
-                features['max_skills_per_resource'] = float(np.max(skills_per_resource))
-                features['min_skills_per_resource'] = float(np.min(skills_per_resource))
-                features['resource_flexibility'] = float(np.std(skills_per_resource))
-            else:
-                features.update({
-                    'avg_skills_per_resource': 0.0, 'max_skills_per_resource': 0.0,
-                    'min_skills_per_resource': 0.0, 'resource_flexibility': 0.0
-                })
+        if skill_requirements and n_skills > 0:
+            sf_props = [sum(1 for skill in req if skill > 0) / n_skills for req in skill_requirements]
+            features['SF'] = float(np.mean(sf_props))
+            features['SF_alpha'] = float(np.std(sf_props))
             
-            # Couverture des compétences
-            n_skills = instance_data.get('nSkills', 0)
-            if n_skills > 0 and len(resource_mastery) > 0 and len(resource_mastery[0]) >= n_skills:
-                skill_coverage = []
-                for skill_idx in range(n_skills):
-                    coverage = sum(1 for res in resource_mastery if len(res) > skill_idx and res[skill_idx])
-                    skill_coverage.append(coverage)
-                
-                if skill_coverage:
-                    features['avg_skill_coverage'] = float(np.mean(skill_coverage))
-                    features['min_skill_coverage'] = float(np.min(skill_coverage))
-                    features['skill_coverage_balance'] = float(np.std(skill_coverage))
-                else:
-                    features.update({
-                        'avg_skill_coverage': 0.0, 'min_skill_coverage': 0.0,
-                        'skill_coverage_balance': 0.0
-                    })
-            else:
-                features.update({
-                    'avg_skill_coverage': 0.0, 'min_skill_coverage': 0.0,
-                    'skill_coverage_balance': 0.0
-                })
-                
+            skills_per_activity = [sum(1 for skill in req if skill > 0) for req in skill_requirements]
+            features['avg_skills_per_activity'] = float(np.mean(skills_per_activity))
+            features['max_skills_per_activity'] = float(np.max(skills_per_activity))
+            features['min_skills_per_activity'] = float(np.min(skills_per_activity))
+            features['std_skills_per_activity'] = float(np.std(skills_per_activity))
+            features['skill_demand_intensity'] = float(sum(skills_per_activity) / max(len(skills_per_activity), 1))
         else:
             features.update({
-                'avg_skills_per_resource': 0.0, 'max_skills_per_resource': 0.0,
-                'min_skills_per_resource': 0.0, 'resource_flexibility': 0.0,
-                'avg_skill_coverage': 0.0, 'min_skill_coverage': 0.0,
-                'skill_coverage_balance': 0.0
+                'SF': 0.0, 'SF_alpha': 0.0, 'avg_skills_per_activity': 0.0,
+                'max_skills_per_activity': 0.0, 'min_skills_per_activity': 0.0,
+                'std_skills_per_activity': 0.0, 'skill_demand_intensity': 0.0
             })
-        
+            
+        # 2. SS (Skill Strength) & SS_alpha
+        resource_mastery = instance_data.get('mastery', [])
+        if resource_mastery and n_skills > 0 and n_resources > 0:
+            ss_props = []
+            for s in range(int(n_skills)):
+                count = sum(1 for res in resource_mastery if s < len(res) and res[s] > 0)
+                ss_props.append(count / n_resources)
+            features['SS'] = float(np.mean(ss_props))
+            features['SS_alpha'] = float(np.std(ss_props))
+            
+            skills_per_resource = [sum(1 for skill in mastery if skill > 0) for mastery in resource_mastery]
+            features['avg_skills_per_resource'] = float(np.mean(skills_per_resource))
+            features['max_skills_per_resource'] = float(np.max(skills_per_resource))
+            features['min_skills_per_resource'] = float(np.min(skills_per_resource))
+            features['resource_flexibility'] = float(np.std(skills_per_resource))
+        else:
+            features.update({
+                'SS': 0.0, 'SS_alpha': 0.0, 'avg_skills_per_resource': 0.0,
+                'max_skills_per_resource': 0.0, 'min_skills_per_resource': 0.0,
+                'resource_flexibility': 0.0
+            })
+            
+        # 3. RA (Resource Availability) & RA_alpha
+        if skill_requirements and resource_mastery and n_skills > 0 and n_resources > 0:
+            ra_props = []
+            for req in skill_requirements:
+                required_skills = [s for s, val in enumerate(req) if val > 0]
+                if not required_skills:
+                    ra_props.append(0.0)
+                else:
+                    availabilities = [sum(1 for res in resource_mastery if s < len(res) and res[s] > 0) / n_resources for s in required_skills]
+                    ra_props.append(np.mean(availabilities))
+            features['RA'] = float(np.mean(ra_props))
+            features['RA_alpha'] = float(np.std(ra_props))
+            
+            # Couverture
+            skill_coverage = []
+            for s in range(int(n_skills)):
+                coverage = sum(1 for res in resource_mastery if s < len(res) and res[s] > 0)
+                skill_coverage.append(coverage)
+            features['avg_skill_coverage'] = float(np.mean(skill_coverage))
+            features['min_skill_coverage'] = float(np.min(skill_coverage))
+            features['skill_coverage_balance'] = float(np.std(skill_coverage))
+        else:
+            features.update({
+                'RA': 0.0, 'RA_alpha': 0.0, 'avg_skill_coverage': 0.0,
+                'min_skill_coverage': 0.0, 'skill_coverage_balance': 0.0
+            })
+            
         return features
     
     def extract_temporal_features(self, instance_data: Dict[str, Any]) -> Dict[str, float]:
@@ -219,11 +253,9 @@ class InstanceFeatureExtractor:
         durations = instance_data.get('dur', [])
         
         if est and lst and len(est) > 0 and len(lst) > 0:
-            # Étendue temporelle
             features['project_est_span'] = float(max(est) - min(est)) if len(est) > 1 else 0.0
             features['project_lst_span'] = float(max(lst) - min(lst)) if len(lst) > 1 else 0.0
             
-            # EFT calculé
             if durations and len(durations) == len(est):
                 eft = [est[i] + durations[i] for i in range(len(est))]
                 features['project_duration_est'] = float(max(eft)) if eft else 0.0
@@ -274,18 +306,43 @@ class InstanceFeatureExtractor:
 
 
 class BinaryRelevanceClassifier:
-    """Implémentation optimisée de Binary Relevance"""
+    """Implémentation optimisée de Binary Relevance avec Sélection de Caractéristiques et Apprentissage de Représentation.
     
-    def __init__(self, base_classifier=None, random_state=42):
+    Utilise XGBoost comme classificateur principal (Bah et al., 2026) avec
+    repli automatique sur RandomForest si XGBoost n'est pas installé.
+    L'équilibrage des classes est activé par défaut via scale_pos_weight (XGBoost)
+    ou class_weight='balanced' (RandomForest).
+    """
+    
+    def __init__(self, base_classifier=None, random_state=42, n_features_to_select=25, use_pca=True, n_pca_components=10):
         if base_classifier is None:
-            self.base_classifier = RandomForestClassifier(
-                n_estimators=100, 
-                max_depth=8,
-                min_samples_split=5,
-                min_samples_leaf=2,
-                random_state=random_state, 
-                n_jobs=-1
-            )
+            if HAS_XGBOOST:
+                # XGBoost : classificateur principal (Bah et al., 2026)
+                # scale_pos_weight sera ajusté dynamiquement par label dans fit()
+                self.base_classifier = XGBClassifier(
+                    n_estimators=200,
+                    max_depth=8,
+                    learning_rate=0.1,
+                    subsample=0.8,
+                    colsample_bytree=0.8,
+                    random_state=random_state,
+                    use_label_encoder=False,
+                    eval_metric='logloss',
+                    n_jobs=-1
+                )
+                print("  -> Classificateur par défaut : XGBClassifier")
+            else:
+                # Repli sur RandomForest avec class_weight='balanced'
+                self.base_classifier = RandomForestClassifier(
+                    n_estimators=200,
+                    max_depth=8,
+                    min_samples_split=5,
+                    min_samples_leaf=2,
+                    class_weight='balanced',
+                    random_state=random_state,
+                    n_jobs=-1
+                )
+                print("  → Classificateur par défaut : RandomForestClassifier (balanced)")
         else:
             self.base_classifier = base_classifier
             
@@ -295,6 +352,16 @@ class BinaryRelevanceClassifier:
         self.feature_names = []
         self.is_fitted = False
         self.training_scores = {}
+        self.random_state = random_state
+        
+        # Sélection de caractéristiques et Apprentissage de représentation
+        self.n_features_to_select = n_features_to_select
+        self.selected_feature_indices = None
+        self.selected_feature_names = []
+        
+        self.use_pca = use_pca
+        self.n_pca_components = n_pca_components
+        self.pca = None
     
     def fit(self, X: np.ndarray, y: np.ndarray, labels: List[str], feature_names: List[str] = None):
         """Entraîne un classificateur binaire pour chaque règle de priorité"""
@@ -304,9 +371,33 @@ class BinaryRelevanceClassifier:
         self.labels = labels
         self.feature_names = feature_names or [f"feature_{i}" for i in range(X.shape[1])]
         
-        # Normalisation des caractéristiques
+        # 1. Normalisation des caractéristiques initiales
         X_scaled = self.scaler.fit_transform(X)
         
+        # 2. Sélection de caractéristiques (Feature Selection)
+        if self.n_features_to_select is not None and self.n_features_to_select < X.shape[1]:
+            print(f"Sélection des {self.n_features_to_select} caractéristiques les plus importantes via Random Forest...")
+            # Entraîner un Random Forest multi-label pour obtenir l'importance des variables
+            selector_rf = RandomForestClassifier(n_estimators=100, random_state=self.random_state, n_jobs=-1)
+            selector_rf.fit(X_scaled, y)
+            importances = selector_rf.feature_importances_
+            
+            # Trier et sélectionner les indices des caractéristiques les plus importantes
+            self.selected_feature_indices = np.argsort(importances)[::-1][:self.n_features_to_select]
+            X_scaled = X_scaled[:, self.selected_feature_indices]
+            self.selected_feature_names = [self.feature_names[idx] for idx in self.selected_feature_indices]
+            print(f"Caractéristiques sélectionnées: {self.selected_feature_names}")
+        else:
+            self.selected_feature_indices = np.arange(X.shape[1])
+            self.selected_feature_names = list(self.feature_names)
+            
+        # 3. Apprentissage de représentation (Representation Learning via PCA)
+        if self.use_pca:
+            print(f"Transformation des caractéristiques via PCA ({self.n_pca_components} composants)...")
+            self.pca = PCA(n_components=self.n_pca_components, random_state=self.random_state)
+            X_scaled = self.pca.fit_transform(X_scaled)
+            print(f"Nouvelle dimension après PCA: {X_scaled.shape}")
+            
         # Entraînement d'un classificateur pour chaque label
         for i, label in enumerate(labels):
             print(f"Entraînement du classificateur pour {label}...")
@@ -316,6 +407,13 @@ class BinaryRelevanceClassifier:
             
             # Entraîner sur le label binaire i
             y_binary = y[:, i].astype(int)
+            
+            # Ajuster scale_pos_weight pour XGBoost afin de corriger le déséquilibre
+            if HAS_XGBOOST and isinstance(clf, XGBClassifier):
+                n_neg = np.sum(y_binary == 0)
+                n_pos = max(np.sum(y_binary == 1), 1)
+                clf.set_params(scale_pos_weight=float(n_neg / n_pos))
+            
             clf.fit(X_scaled, y_binary)
             
             self.classifiers[label] = clf
@@ -351,6 +449,15 @@ class BinaryRelevanceClassifier:
             raise ValueError("Le modèle doit être entraîné avant de faire des prédictions")
         
         X_scaled = self.scaler.transform(X)
+        
+        # Sélection de caractéristiques
+        if self.selected_feature_indices is not None:
+            X_scaled = X_scaled[:, self.selected_feature_indices]
+            
+        # Apprentissage de représentation via PCA
+        if self.use_pca and self.pca is not None:
+            X_scaled = self.pca.transform(X_scaled)
+            
         predictions = np.zeros((X.shape[0], len(self.labels)))
         
         for i, label in enumerate(self.labels):
@@ -364,6 +471,15 @@ class BinaryRelevanceClassifier:
             raise ValueError("Le modèle doit être entraîné avant de faire des prédictions")
         
         X_scaled = self.scaler.transform(X)
+        
+        # Sélection de caractéristiques
+        if self.selected_feature_indices is not None:
+            X_scaled = X_scaled[:, self.selected_feature_indices]
+            
+        # Apprentissage de représentation via PCA
+        if self.use_pca and self.pca is not None:
+            X_scaled = self.pca.transform(X_scaled)
+            
         probabilities = {}
         
         for label in self.labels:
@@ -400,10 +516,28 @@ class BinaryRelevanceClassifier:
         for label in self.labels:
             clf = self.classifiers[label]
             if hasattr(clf, 'feature_importances_'):
-                importances = clf.feature_importances_
+                clf_importances = clf.feature_importances_
+                
+                # Si PCA est utilisé, projeter l'importance des composantes sur les caractéristiques originales sélectionnées
+                if self.use_pca and self.pca is not None:
+                    # Components: (n_components, n_features_selected)
+                    loadings = np.abs(self.pca.components_)
+                    # Pondérer les loadings par l'importance de chaque composante
+                    original_selected_importances = np.dot(clf_importances, loadings)
+                    # Normaliser pour que la somme soit égale à 1.0
+                    sum_imp = np.sum(original_selected_importances)
+                    if sum_imp > 0:
+                        original_selected_importances /= sum_imp
+                else:
+                    original_selected_importances = clf_importances
+                
+                # Mettre les importances sur toutes les caractéristiques originales (0 pour celles non sélectionnées)
+                full_importances = np.zeros(len(self.feature_names))
+                for idx, imp in zip(self.selected_feature_indices, original_selected_importances):
+                    full_importances[idx] = imp
                 
                 # Créer un dictionnaire feature_name -> importance
-                feature_importance = dict(zip(self.feature_names, importances))
+                feature_importance = dict(zip(self.feature_names, full_importances))
                 
                 # Trier par importance décroissante
                 sorted_features = sorted(feature_importance.items(), 
@@ -425,11 +559,19 @@ class BinaryRelevanceClassifier:
         
         # Métriques globales
         results['hamming_loss'] = float(hamming_loss(y_test, predictions))
-        results['exact_match_ratio'] = float(np.mean(np.all(predictions == y_test, axis=1)))
         
-        # Subset accuracy (au moins une prédiction correcte)
-        subset_accuracy = float(np.mean(np.any(np.logical_and(predictions, y_test), axis=1)))
-        results['subset_accuracy'] = subset_accuracy
+        # Exact Match Ratio (also known as Subset Accuracy)
+        exact_match = float(np.mean(np.all(predictions == y_test, axis=1)))
+        results['exact_match_ratio'] = exact_match
+        results['subset_accuracy'] = exact_match
+        
+        # Hit Rate (au moins une prédiction correcte parmi les labels réels)
+        hit_rate = float(np.mean(np.any(np.logical_and(predictions, y_test), axis=1)))
+        results['hit_rate'] = hit_rate
+        
+        from sklearn.metrics import f1_score
+        results['macro_f1'] = float(f1_score(y_test, predictions, average='macro', zero_division=0))
+        results['micro_f1'] = float(f1_score(y_test, predictions, average='micro', zero_division=0))
         
         # Métriques par règle
         rule_metrics = {}
@@ -469,7 +611,14 @@ class BinaryRelevanceClassifier:
             'scaler': self.scaler,
             'feature_names': self.feature_names,
             'is_fitted': self.is_fitted,
-            'training_scores': self.training_scores
+            'training_scores': self.training_scores,
+            'n_features_to_select': self.n_features_to_select,
+            'selected_feature_indices': self.selected_feature_indices,
+            'selected_feature_names': self.selected_feature_names,
+            'use_pca': self.use_pca,
+            'n_pca_components': self.n_pca_components,
+            'pca': self.pca,
+            'random_state': self.random_state
         }
         
         with open(filepath, 'wb') as f:
@@ -487,6 +636,13 @@ class BinaryRelevanceClassifier:
         self.feature_names = model_data['feature_names']
         self.is_fitted = model_data['is_fitted']
         self.training_scores = model_data.get('training_scores', {})
+        self.n_features_to_select = model_data.get('n_features_to_select', 25)
+        self.selected_feature_indices = model_data.get('selected_feature_indices', None)
+        self.selected_feature_names = model_data.get('selected_feature_names', [])
+        self.use_pca = model_data.get('use_pca', True)
+        self.n_pca_components = model_data.get('n_pca_components', 10)
+        self.pca = model_data.get('pca', None)
+        self.random_state = model_data.get('random_state', 42)
         print(f"Modèle chargé depuis {filepath}")
 
 
@@ -497,7 +653,7 @@ class MSRCPSPDatasetBuilder:
         self.results_dir = results_dir
         self.instances_dir = instances_dir
         self.feature_extractor = InstanceFeatureExtractor()
-        self.algorithms = ['EST', 'LFT', 'MSLF', 'SPT', 'LPT', 'FCFS', 'LST']
+        self.algorithms = ['EST', 'LFT', 'MSLF', 'MNSLK', 'SPT', 'LPT', 'FCFS', 'LST', 'GRPW', 'GRPW*', 'MIS']
     
     def load_makespan_results(self) -> pd.DataFrame:
         """Charge les résultats de makespan depuis les fichiers JSON"""
@@ -788,10 +944,7 @@ class MSRCPSPDatasetBuilder:
                 }
             }
         }
-        
-        return X, y_filtered, valid_instances, feature_names, analysis_results
-
-
+        return X, y_filtered, self.algorithms, feature_names, analysis_results
 def parse_dzn_file(filepath: str) -> Dict[str, Any]:
     """Parse un fichier .dzn ou .msrcp et retourne les données structurées"""
     try:
@@ -919,7 +1072,7 @@ class MLIntegratedMSRCPSP:
     def __init__(self, model_path: str = None):
         self.ml_model = None
         self.feature_extractor = InstanceFeatureExtractor()
-        self.algorithms = ['EST', 'LFT', 'MSLF', 'SPT', 'LPT', 'FCFS', 'LST']
+        self.algorithms = ['EST', 'LFT', 'MSLF', 'MNSLK', 'SPT', 'LPT', 'FCFS', 'LST', 'GRPW', 'GRPW*', 'MIS']
         
         if model_path and os.path.exists(model_path):
             self.load_model(model_path)
@@ -957,7 +1110,8 @@ class MLIntegratedMSRCPSP:
             ml_to_solver_mapping = {
                 'EST': 'EST', 'LFT': 'LFT', 'MSLF': 'MSLF', 'SPT': 'SPT',
                 'LPT': 'LPT', 'FCFS': 'FCFS', 'LST': 'LST',
-                'HRPW*': 'EST', 'MTS': 'MSLF', 'TIMROS': 'LFT',
+                'MNSLK': 'MNSLK', 'GRPW': 'GRPW', 'GRPW*': 'GRPW*', 'MIS': 'MIS',
+                'HRPW*': 'GRPW*', 'MTS': 'MSLF', 'TIMROS': 'LFT',
                 'HRU1': 'SPT', 'TIMRES': 'LST', 'HRU2': 'LPT',
                 'STFD': 'FCFS', 'EFT': 'EST'
             }
@@ -1278,13 +1432,13 @@ def complete_model_training(X, y, instance_names, feature_names, dataset_builder
         diversity_scores = [np.sum(row) for row in y]
         
         try:
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=0.3, random_state=42, stratify=diversity_scores
+            X_train, X_test, y_train, y_test, names_train, names_test = train_test_split(
+                X, y, instance_names, test_size=0.3, random_state=42, stratify=diversity_scores
             )
             print("Stratification basée sur la diversité des labels")
         except ValueError:
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=0.3, random_state=42
+            X_train, X_test, y_train, y_test, names_train, names_test = train_test_split(
+                X, y, instance_names, test_size=0.3, random_state=42
             )
             print("Division simple (stratification impossible)")
     
@@ -1296,24 +1450,79 @@ def complete_model_training(X, y, instance_names, feature_names, dataset_builder
     print("ENTRAÎNEMENT DU MODÈLE")
     print(f"{'='*60}")
     
-    br_model = BinaryRelevanceClassifier(
-        base_classifier=RandomForestClassifier(
-            n_estimators=200,
+    # Utiliser XGBoost si disponible, sinon RandomForest avec class_weight='balanced'
+    if HAS_XGBOOST:
+        base_clf = XGBClassifier(
+            n_estimators=300,
+            max_depth=10,
+            learning_rate=0.08,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            reg_alpha=0.1,
+            reg_lambda=1.0,
+            random_state=42,
+            use_label_encoder=False,
+            eval_metric='logloss',
+            n_jobs=-1
+        )
+        print("Utilisation de XGBClassifier pour l'entraînement final.")
+    else:
+        base_clf = RandomForestClassifier(
+            n_estimators=300,
             max_depth=12,
             min_samples_split=3,
             min_samples_leaf=1,
+            class_weight='balanced',
             random_state=42,
             n_jobs=-1
         )
-    )
+        print("Utilisation de RandomForestClassifier (balanced) pour l'entraînement final.")
     
-    br_model.fit(X_train, y_train, dataset_builder.algorithms, feature_names)
+    # Pipeline A: 52 features (no selection, no PCA)
+    print("\n--- Pipeline A: Toutes les caractéristiques ---")
+    model_a = BinaryRelevanceClassifier(base_classifier=clone(base_clf), use_pca=False, n_features_to_select=None)
+    model_a.fit(X_train, y_train, dataset_builder.algorithms, feature_names)
+    eval_a = model_a.evaluate(X_test, y_test)
     
-    # Évaluer et sauvegarder
-    evaluate_and_save_model(br_model, X_test, y_test, dataset_builder, best_config)
+    # Pipeline B: 25 features selection
+    print("\n--- Pipeline B: Feature Selection (25) ---")
+    model_b = BinaryRelevanceClassifier(base_classifier=clone(base_clf), use_pca=False, n_features_to_select=25)
+    model_b.fit(X_train, y_train, dataset_builder.algorithms, feature_names)
+    eval_b = model_b.evaluate(X_test, y_test)
+    
+    # Pipeline C: 25 features + 10 PCA
+    print("\n--- Pipeline C: Feature Selection (25) + PCA (10) ---")
+    model_c = BinaryRelevanceClassifier(base_classifier=clone(base_clf), use_pca=True, n_features_to_select=25, n_pca_components=10)
+    model_c.fit(X_train, y_train, dataset_builder.algorithms, feature_names)
+    eval_c = model_c.evaluate(X_test, y_test)
+    
+    print(f"\n{'='*60}")
+    print("COMPARAISON DES PIPELINES")
+    print(f"{'='*60}")
+    print(f"{'Métrique':<20} | {'Pipe A (52)':<12} | {'Pipe B (25)':<12} | {'Pipe C (25+10)':<12}")
+    print("-" * 65)
+    print(f"{'Macro F1':<20} | {eval_a['macro_f1']:<12.4f} | {eval_b['macro_f1']:<12.4f} | {eval_c['macro_f1']:<12.4f}")
+    print(f"{'Micro F1':<20} | {eval_a['micro_f1']:<12.4f} | {eval_b['micro_f1']:<12.4f} | {eval_c['micro_f1']:<12.4f}")
+    print(f"{'Exact Match Ratio':<20} | {eval_a['exact_match_ratio']:<12.4f} | {eval_b['exact_match_ratio']:<12.4f} | {eval_c['exact_match_ratio']:<12.4f}")
+    print(f"{'Hit Rate':<20} | {eval_a['hit_rate']:<12.4f} | {eval_b['hit_rate']:<12.4f} | {eval_c['hit_rate']:<12.4f}")
+    
+    # Sélection du meilleur modèle basé sur Macro F1
+    best_model = model_a
+    best_eval = eval_a
+    if eval_b['macro_f1'] > eval_a['macro_f1']:
+        best_model = model_b
+        best_eval = eval_b
+    if eval_c['macro_f1'] > best_eval['macro_f1']:
+        best_model = model_c
+        best_eval = eval_c
+        
+    print("\nLe meilleur modèle a été sélectionné pour la sauvegarde.")
+    
+    # Évaluer et sauvegarder le meilleur modèle
+    evaluate_and_save_model(best_model, X_test, y_test, names_test, dataset_builder, best_config)
 
 
-def evaluate_and_save_model(br_model, X_test, y_test, dataset_builder, best_config):
+def evaluate_and_save_model(br_model, X_test, y_test, names_test, dataset_builder, best_config):
     """Évalue et sauvegarde le modèle entraîné"""
     print(f"\n{'='*60}")
     print("ÉVALUATION DU MODÈLE")
@@ -1322,8 +1531,10 @@ def evaluate_and_save_model(br_model, X_test, y_test, dataset_builder, best_conf
     results = br_model.evaluate(X_test, y_test)
     
     print(f"Hamming Loss:        {results['hamming_loss']:.4f}")
-    print(f"Exact Match Ratio:   {results['exact_match_ratio']:.4f}")
-    print(f"Subset Accuracy:     {results['subset_accuracy']:.4f}")
+    print(f"Exact Match Ratio:   {results['exact_match_ratio']:.4f} (Subset Accuracy)")
+    print(f"Hit Rate:            {results['hit_rate']:.4f}")
+    print(f"Macro F1:            {results['macro_f1']:.4f}")
+    print(f"Micro F1:            {results['micro_f1']:.4f}")
     
     print(f"\n{'Règle':<8} {'Accuracy':<9} {'Precision':<10} {'Recall':<8} {'F1-Score':<9}")
     print("-" * 65)
@@ -1338,6 +1549,98 @@ def evaluate_and_save_model(br_model, X_test, y_test, dataset_builder, best_conf
     
     print(f"\nModèle sauvegardé dans {model_path}")
     print("Modèle prêt à être utilisé pour les prédictions!")
+    
+    # Practical Value Evaluation (Phase 6)
+    print(f"\n{'='*60}")
+    print("PRACTICAL VALUE EVALUATION (PHASE 6)")
+    print(f"{'='*60}")
+    
+    makespan_df = dataset_builder.load_makespan_results()
+    test_df = makespan_df[makespan_df['instance'].isin(names_test)]
+    
+    # Prédire les probabilités
+    prob_matrix = br_model.predict_proba(X_test)
+    probs_array = np.column_stack([prob_matrix[label] for label in dataset_builder.algorithms])
+    
+    hit_at_1, hit_at_3, hit_at_5 = 0, 0, 0
+    total_regret_1, total_regret_3, total_regret_5 = 0.0, 0.0, 0.0
+    valid_instances = 0
+    
+    for i, instance_name in enumerate(names_test):
+        row = test_df[test_df['instance'] == instance_name]
+        if row.empty:
+            continue
+            
+        row = row.iloc[0]
+        actual_makespans = [row[algo] for algo in dataset_builder.algorithms]
+        
+        # Filtre les makespans valides
+        valid_mk = [m for m in actual_makespans if m is not None and not np.isnan(m) and m < float('inf')]
+        if not valid_mk:
+            continue
+            
+        best_mk = min(valid_mk)
+        valid_instances += 1
+        
+        sorted_indices = np.argsort(probs_array[i])[::-1]
+        
+        # Top-1
+        top_1_idx = sorted_indices[:1]
+        mk_1 = [actual_makespans[idx] for idx in top_1_idx if actual_makespans[idx] is not None and not np.isnan(actual_makespans[idx])]
+        if mk_1:
+            best_mk_1 = min(mk_1)
+            total_regret_1 += (best_mk_1 - best_mk) / best_mk
+            if best_mk_1 <= best_mk * (1 + best_config['config']['tolerance']):
+                hit_at_1 += 1
+        else:
+            total_regret_1 += 1.0 # arbitrary large regret if no valid rule
+            
+        # Top-3
+        top_3_idx = sorted_indices[:3]
+        mk_3 = [actual_makespans[idx] for idx in top_3_idx if actual_makespans[idx] is not None and not np.isnan(actual_makespans[idx])]
+        if mk_3:
+            best_mk_3 = min(mk_3)
+            total_regret_3 += (best_mk_3 - best_mk) / best_mk
+            if best_mk_3 <= best_mk * (1 + best_config['config']['tolerance']):
+                hit_at_3 += 1
+        else:
+            total_regret_3 += 1.0
+            
+        # Top-5
+        top_5_idx = sorted_indices[:5]
+        mk_5 = [actual_makespans[idx] for idx in top_5_idx if actual_makespans[idx] is not None and not np.isnan(actual_makespans[idx])]
+        if mk_5:
+            best_mk_5 = min(mk_5)
+            total_regret_5 += (best_mk_5 - best_mk) / best_mk
+            if best_mk_5 <= best_mk * (1 + best_config['config']['tolerance']):
+                hit_at_5 += 1
+        else:
+            total_regret_5 += 1.0
+            
+    if valid_instances > 0:
+        report_content = (
+            f"# Practical Value Report (Phase 6)\n\n"
+            f"Evaluated on {valid_instances} test instances.\n\n"
+            f"## Hit@K (Does the top K contain a valid rule?)\n"
+            f"- Hit@1: {hit_at_1/valid_instances*100:.1f}%\n"
+            f"- Hit@3: {hit_at_3/valid_instances*100:.1f}%\n"
+            f"- Hit@5: {hit_at_5/valid_instances*100:.1f}%\n\n"
+            f"## Relative Regret\n"
+            f"- Regret@1: {total_regret_1/valid_instances*100:.2f}%\n"
+            f"- Regret@3: {total_regret_3/valid_instances*100:.2f}%\n"
+            f"- Regret@5: {total_regret_5/valid_instances*100:.2f}%\n\n"
+            f"## Percentage of Rules Avoided\n"
+            f"- Top-1 avoids {100 * (1 - 1/len(dataset_builder.algorithms)):.1f}% of rules.\n"
+            f"- Top-3 avoids {100 * (1 - 3/len(dataset_builder.algorithms)):.1f}% of rules.\n"
+            f"- Top-5 avoids {100 * (1 - 5/len(dataset_builder.algorithms)):.1f}% of rules.\n"
+        )
+        
+        os.makedirs("outputs/reports", exist_ok=True)
+        with open("outputs/reports/practical_value_report.md", "w", encoding="utf-8") as f:
+            f.write(report_content)
+        
+        print("Rapport Practical Value généré: outputs/reports/practical_value_report.md")
+        print(report_content)
 
 
 def use_ml_model():

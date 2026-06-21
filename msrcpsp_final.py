@@ -25,6 +25,9 @@ class Activity:
     earliest_finish: int = 0
     latest_finish: int = float('inf')
     slack: float = 0
+    grpw: float = 0.0
+    grpw_star: float = 0.0
+    mis: int = 0
 
 
 @dataclass
@@ -153,7 +156,53 @@ class MSRCPSPScheduler:
     def __init__(self, instance: ProjectInstance):
         self.instance = instance
         self._compute_time_bounds()
+        self._precompute_priority_values()
     
+    def _precompute_priority_values(self):
+        n = len(self.instance.activities)
+        
+        # 1. Calculer la fermeture transitive pour chaque nœud (tous les successeurs directs et indirects)
+        memo_successors = {}
+        
+        def get_all_successors(act_id):
+            if act_id in memo_successors:
+                return memo_successors[act_id]
+            
+            activity = self.instance.activities[act_id]
+            direct_succ = activity.successors
+            all_succ = set(direct_succ)
+            for succ in direct_succ:
+                if 0 <= succ < n:
+                    all_succ.update(get_all_successors(succ))
+                    
+            memo_successors[act_id] = all_succ
+            return all_succ
+            
+        # Remplir le dictionnaire des successeurs
+        for act in self.instance.activities:
+            get_all_successors(act.id)
+            
+        # 2. Calculer la rareté des compétences pour GRPW*
+        num_resources = self.instance.num_resources
+        skill_rarity = [0.0] * self.instance.num_skills
+        for s in range(self.instance.num_skills):
+            count = sum(1 for r in self.instance.resources if s < len(r.skills) and r.skills[s] > 0)
+            skill_rarity[s] = 1.0 - (count / max(1, num_resources))
+            
+        # 3. Assigner les valeurs GRPW, GRPW* et MIS à chaque activité
+        for act in self.instance.activities:
+            # GRPW = durée de l'activité + somme des durées de tous ses successeurs (directs et indirects)
+            successors_ids = memo_successors[act.id]
+            grpw = act.duration + sum(self.instance.activities[succ_id].duration for succ_id in successors_ids if succ_id < n)
+            act.grpw = grpw
+            
+            # GRPW* = GRPW * (1 + rareté cumulée des compétences requises)
+            scarcity = sum(skill_rarity[s] for s, req in enumerate(act.skill_requirements) if req > 0)
+            act.grpw_star = grpw * (1.0 + scarcity)
+            
+            # MIS = nombre de successeurs directs
+            act.mis = len(act.successors)
+            
     def _compute_time_bounds(self):
         # Forward pass - Temps au plus tôt
         for activity in self.instance.activities:
@@ -276,10 +325,11 @@ class MSRCPSPScheduler:
         
         return True, assigned_resources
 
-    def schedule_with_priority_improved(self, priority_name: str) -> Tuple[int, List]:
-        """Ordonnancement avec relaxation progressive pour éviter les deadlocks"""
+    def schedule_with_priority_improved(self, priority_name: str, strict: bool = True) -> Tuple[int, List]:
+        """Ordonnancement avec relaxation progressive pour éviter les deadlocks (ou strict pour l'approche scientifique)"""
         
-        for relaxation_level in range(4):  # 0=strict, 1=niveau-1, 2=ignorer niveaux, 3=multi-usage
+        relaxation_levels = [0] if strict else [0, 1, 2, 3]
+        for relaxation_level in relaxation_levels:  # 0=strict, 1=niveau-1, 2=ignorer niveaux, 3=multi-usage
             current_time = 0
             completed_activities = set()
             resource_schedule = defaultdict(list)
@@ -306,19 +356,25 @@ class MSRCPSPScheduler:
                 
                 # Appliquer la règle de priorité
                 if priority_name == "EST":
-                    ready_activities.sort(key=lambda a: a.earliest_start)
+                    ready_activities.sort(key=lambda a: (a.earliest_start, a.id))
                 elif priority_name == "LFT":
-                    ready_activities.sort(key=lambda a: a.latest_finish)
-                elif priority_name == "MSLF":
-                    ready_activities.sort(key=lambda a: a.slack)
+                    ready_activities.sort(key=lambda a: (a.latest_finish, a.id))
+                elif priority_name == "MSLF" or priority_name == "MNSLK":
+                    ready_activities.sort(key=lambda a: (a.slack, a.id))
                 elif priority_name == "SPT":
-                    ready_activities.sort(key=lambda a: a.duration)
+                    ready_activities.sort(key=lambda a: (a.duration, a.id))
                 elif priority_name == "LPT":
-                    ready_activities.sort(key=lambda a: -a.duration)
+                    ready_activities.sort(key=lambda a: (-a.duration, a.id))
                 elif priority_name == "FCFS":
                     ready_activities.sort(key=lambda a: a.id)
                 elif priority_name == "LST":
-                    ready_activities.sort(key=lambda a: -a.latest_start)
+                    ready_activities.sort(key=lambda a: (a.latest_start, a.id))
+                elif priority_name == "GRPW":
+                    ready_activities.sort(key=lambda a: (-a.grpw, a.id))
+                elif priority_name == "GRPW*":
+                    ready_activities.sort(key=lambda a: (-a.grpw_star, a.id))
+                elif priority_name == "MIS":
+                    ready_activities.sort(key=lambda a: (-a.mis, a.id))
                 
                 # Essayer d'ordonnancer avec la relaxation courante
                 for activity in ready_activities:
@@ -368,9 +424,9 @@ class MSRCPSPScheduler:
         makespan = max(end_time for _, _, end_time, _ in schedule) if schedule else 0
         return makespan, schedule
     
-    def schedule_with_priority(self, priority_name: str) -> Tuple[int, List]:
-        """Version améliorée utilisant la relaxation progressive"""
-        return self.schedule_with_priority_improved(priority_name)
+    def schedule_with_priority(self, priority_name: str, strict: bool = True) -> Tuple[int, List]:
+        """Version améliorée utilisant la relaxation progressive ou le mode strict"""
+        return self.schedule_with_priority_improved(priority_name, strict=strict)
 
 
 def run_algorithms_on_instance(instance_path: str, algorithms: List[str]) -> Dict[str, Dict]:
@@ -381,12 +437,12 @@ def run_algorithms_on_instance(instance_path: str, algorithms: List[str]) -> Dic
         instance = MSRCPSPParser.parse_file(instance_path)
         scheduler = MSRCPSPScheduler(instance)
         
-        algorithms = ["EST", "LFT", "MSLF", "SPT", "LPT", "FCFS", "LST"]
+        algorithms = ["EST", "LFT", "MSLF", "MNSLK", "SPT", "LPT", "FCFS", "LST", "GRPW", "GRPW*", "MIS"]
         results = {}
         
         for alg in algorithms:
             try:
-                makespan, schedule = scheduler.schedule_with_priority(alg)
+                makespan, schedule = scheduler.schedule_with_priority(alg, strict=True)
                 results[alg] = {
                     'makespan': makespan,
                     'schedule': schedule,
@@ -412,7 +468,7 @@ def run_algorithms_on_instance(instance_path: str, algorithms: List[str]) -> Dic
         return results
         
     except Exception as e:
-        print(f"❌ Erreur parsing {instance_name}: {str(e)}")
+        print(f"[ERROR] Erreur parsing {instance_name}: {str(e)}")
         return {}
 
 
@@ -421,7 +477,7 @@ def main():
     print("🚀 MSRCPSP Solver - Traitement de toutes les instances")
     
     # Définir les algorithmes à utiliser
-    algorithms = ["EST", "LFT", "MSLF", "SPT", "LPT", "FCFS", "LST"]
+    algorithms = ["EST", "LFT", "MSLF", "MNSLK", "SPT", "LPT", "FCFS", "LST", "GRPW", "GRPW*", "MIS"]
     
     # Créer répertoires de sortie
     os.makedirs("resultats", exist_ok=True)
@@ -429,13 +485,13 @@ def main():
     # Vérifier que le dossier Instances existe
     instances_dir = "Instances"
     if not os.path.exists(instances_dir):
-        print(f"❌ Répertoire {instances_dir} non trouvé!")
+        print(f"[ERROR] Répertoire {instances_dir} non trouvé!")
         return
     
     # Lister toutes les instances .msrcp
     all_files = [f for f in os.listdir(instances_dir) if f.endswith('.msrcp')]
     if not all_files:
-        print(f"❌ Aucun fichier .msrcp trouvé dans {instances_dir}!")
+        print(f"[ERROR] Aucun fichier .msrcp trouvé dans {instances_dir}!")
         return
     
     # Trier et limiter à un nombre raisonnable pour le test (ou prendre toutes)

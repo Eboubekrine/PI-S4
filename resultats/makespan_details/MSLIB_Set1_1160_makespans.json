@@ -1,0 +1,65 @@
+{
+  "instance": "MSLIB_Set1_1160",
+  "instance_info": {
+    "num_activities": 32,
+    "num_resources": 106,
+    "num_skills": 4
+  },
+  "results": {
+    "EST": {
+      "makespan": 42.0,
+      "duration": 0.007106781005859375,
+      "success": true
+    },
+    "LFT": {
+      "makespan": 38.0,
+      "duration": 0.0050013065338134766,
+      "success": true
+    },
+    "MSLF": {
+      "makespan": 35.0,
+      "duration": 0.004998683929443359,
+      "success": true
+    },
+    "MNSLK": {
+      "makespan": 35.0,
+      "duration": 0.005254030227661133,
+      "success": true
+    },
+    "SPT": {
+      "makespan": 36.0,
+      "duration": 0.0059909820556640625,
+      "success": true
+    },
+    "LPT": {
+      "makespan": 40.0,
+      "duration": 0.006997346878051758,
+      "success": true
+    },
+    "FCFS": {
+      "makespan": 39.0,
+      "duration": 0.007950782775878906,
+      "success": true
+    },
+    "LST": {
+      "makespan": 38.0,
+      "duration": 0.008086204528808594,
+      "success": true
+    },
+    "GRPW": {
+      "makespan": 35.0,
+      "duration": 0.005994319915771484,
+      "success": true
+    },
+    "GRPW*": {
+      "makespan": 35.0,
+      "duration": 0.0050907135009765625,
+      "success": true
+    },
+    "MIS": {
+      "makespan": 40.0,
+      "duration": 0.005995035171508789,
+      "success": true
+    }
+  }
+}

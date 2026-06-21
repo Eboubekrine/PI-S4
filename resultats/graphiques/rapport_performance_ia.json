@@ -1,18 +1,27 @@
 {
   "taux_succes_ia": 100.0,
-  "instances_testees": 5,
-  "amelioration_moyenne": 3.6386601158383542,
+  "instances_testees": 15,
+  "amelioration_moyenne": 7.112259425173568,
   "algorithmes_les_plus_recommandes": {
-    "EST": 5,
-    "LPT": 5,
-    "LST": 5,
-    "SPT": 5,
-    "LFT": 3,
-    "FCFS": 2
+    "EST": 14,
+    "LPT": 12,
+    "LST": 10,
+    "LFT": 9,
+    "SPT": 8,
+    "FCFS": 7,
+    "GRPW": 5,
+    "GRPW*": 4,
+    "MSLF": 3,
+    "MNSLK": 2,
+    "MIS": 1
   },
   "algorithmes_les_plus_optimaux": {
-    "LST": 2,
-    "LPT": 2,
-    "EST": 1
+    "EST": 4,
+    "LPT": 4,
+    "LST": 3,
+    "MSLF": 1,
+    "GRPW*": 1,
+    "MNSLK": 1,
+    "FCFS": 1
   }
 }

@@ -11,6 +11,22 @@ Résoudre automatiquement des problèmes d'ordonnancement de projets en utilisan
 - **Visualisations graphiques** pour analyser les performances
 - **Interface utilisateur simple** pour une utilisation facile
 
+## Commandes Principales
+
+### 1. Génération de dataset reproductible
+Générer les données makespan sous mode strict (sans relaxation, obligatoire pour l'intégrité scientifique) :
+```bash
+python makespan_calculator.py --strict
+```
+*(Remarque : Un rapport de qualité sera généré sous `outputs/reports/dataset_quality_report.md`)*
+
+### 2. Entraînement du modèle ML et Génération des résultats
+Exécuter le pipeline complet (Génération de dataset, Extraction de features, Sélection de variables, PCA, Classification Binary Relevance et Évaluation Practical Value) :
+```bash
+python binary_relevance_msrcpsp.py
+```
+*(Sélectionnez l'option 1 dans le menu pour l'entraînement)*
+
 ## ⚡ Démarrage rapide
 
 ### 🚀 Lancement automatique complet

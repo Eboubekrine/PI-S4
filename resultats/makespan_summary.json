@@ -1,15 +1,19 @@
 {
-  "total_instances": 20,
-  "successful_instances": 20,
-  "success_rate": 100.0,
+  "total_instances": 1,
+  "successful_instances": 0,
+  "success_rate": 0.0,
   "algorithms": [
     "EST",
     "LFT",
     "MSLF",
+    "MNSLK",
     "SPT",
     "LPT",
     "FCFS",
-    "LST"
+    "LST",
+    "GRPW",
+    "GRPW*",
+    "MIS"
   ],
-  "timestamp": "2025-07-15 14:11:43"
+  "timestamp": "2026-06-21 16:58:16"
 }
