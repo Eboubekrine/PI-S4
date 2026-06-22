@@ -1,0 +1,603 @@
+# Dataset Quality Report
+
+- Total found: 6600
+- Processed: 520
+- Valid: 520
+- Excluded: 0
+
+- Seed: 42
+- Command: `python makespan_calculator.py --strict --limit 520 --seed 42 --results-dir outputs\datasets\strict_520_seed_42 --report-dir outputs\reports --report-basename strict_dataset_520_quality`
+
+- Runtime seconds: 125.699097
+
+## Selected Instance IDs
+
+- MSLIB_Set1_1
+- MSLIB_Set1_10
+- MSLIB_Set1_100
+- MSLIB_Set1_1000
+- MSLIB_Set1_1001
+- MSLIB_Set1_1002
+- MSLIB_Set1_1003
+- MSLIB_Set1_1004
+- MSLIB_Set1_1005
+- MSLIB_Set1_1006
+- MSLIB_Set1_1007
+- MSLIB_Set1_1008
+- MSLIB_Set1_1009
+- MSLIB_Set1_101
+- MSLIB_Set1_1010
+- MSLIB_Set1_1011
+- MSLIB_Set1_1012
+- MSLIB_Set1_1013
+- MSLIB_Set1_1014
+- MSLIB_Set1_1015
+- MSLIB_Set1_1016
+- MSLIB_Set1_1017
+- MSLIB_Set1_1018
+- MSLIB_Set1_1019
+- MSLIB_Set1_102
+- MSLIB_Set1_1020
+- MSLIB_Set1_1021
+- MSLIB_Set1_1022
+- MSLIB_Set1_1023
+- MSLIB_Set1_1024
+- MSLIB_Set1_1025
+- MSLIB_Set1_1026
+- MSLIB_Set1_1027
+- MSLIB_Set1_1028
+- MSLIB_Set1_1029
+- MSLIB_Set1_103
+- MSLIB_Set1_1030
+- MSLIB_Set1_1031
+- MSLIB_Set1_1032
+- MSLIB_Set1_1033
+- MSLIB_Set1_1034
+- MSLIB_Set1_1035
+- MSLIB_Set1_1036
+- MSLIB_Set1_1037
+- MSLIB_Set1_1038
+- MSLIB_Set1_1039
+- MSLIB_Set1_104
+- MSLIB_Set1_1040
+- MSLIB_Set1_1041
+- MSLIB_Set1_1042
+- MSLIB_Set1_1043
+- MSLIB_Set1_1044
+- MSLIB_Set1_1045
+- MSLIB_Set1_1046
+- MSLIB_Set1_1047
+- MSLIB_Set1_1048
+- MSLIB_Set1_1049
+- MSLIB_Set1_105
+- MSLIB_Set1_1050
+- MSLIB_Set1_1051
+- MSLIB_Set1_1052
+- MSLIB_Set1_1053
+- MSLIB_Set1_1054
+- MSLIB_Set1_1055
+- MSLIB_Set1_1056
+- MSLIB_Set1_1057
+- MSLIB_Set1_1058
+- MSLIB_Set1_1059
+- MSLIB_Set1_106
+- MSLIB_Set1_1060
+- MSLIB_Set1_1061
+- MSLIB_Set1_1062
+- MSLIB_Set1_1063
+- MSLIB_Set1_1064
+- MSLIB_Set1_1065
+- MSLIB_Set1_1066
+- MSLIB_Set1_1067
+- MSLIB_Set1_1068
+- MSLIB_Set1_1069
+- MSLIB_Set1_107
+- MSLIB_Set1_1070
+- MSLIB_Set1_1071
+- MSLIB_Set1_1072
+- MSLIB_Set1_1073
+- MSLIB_Set1_1074
+- MSLIB_Set1_1075
+- MSLIB_Set1_1076
+- MSLIB_Set1_1077
+- MSLIB_Set1_1078
+- MSLIB_Set1_1079
+- MSLIB_Set1_108
+- MSLIB_Set1_1080
+- MSLIB_Set1_1081
+- MSLIB_Set1_1082
+- MSLIB_Set1_1083
+- MSLIB_Set1_1084
+- MSLIB_Set1_1085
+- MSLIB_Set1_1086
+- MSLIB_Set1_1087
+- MSLIB_Set1_1088
+- MSLIB_Set1_1089
+- MSLIB_Set1_109
+- MSLIB_Set1_1090
+- MSLIB_Set1_1091
+- MSLIB_Set1_1092
+- MSLIB_Set1_1093
+- MSLIB_Set1_1094
+- MSLIB_Set1_1095
+- MSLIB_Set1_1096
+- MSLIB_Set1_1097
+- MSLIB_Set1_1098
+- MSLIB_Set1_1099
+- MSLIB_Set1_11
+- MSLIB_Set1_110
+- MSLIB_Set1_1100
+- MSLIB_Set1_1101
+- MSLIB_Set1_1102
+- MSLIB_Set1_1103
+- MSLIB_Set1_1104
+- MSLIB_Set1_1105
+- MSLIB_Set1_1106
+- MSLIB_Set1_1107
+- MSLIB_Set1_1108
+- MSLIB_Set1_1109
+- MSLIB_Set1_111
+- MSLIB_Set1_1110
+- MSLIB_Set1_1111
+- MSLIB_Set1_1112
+- MSLIB_Set1_1113
+- MSLIB_Set1_1114
+- MSLIB_Set1_1115
+- MSLIB_Set1_1116
+- MSLIB_Set1_1117
+- MSLIB_Set1_1118
+- MSLIB_Set1_1119
+- MSLIB_Set1_112
+- MSLIB_Set1_1120
+- MSLIB_Set1_1121
+- MSLIB_Set1_1122
+- MSLIB_Set1_1123
+- MSLIB_Set1_1124
+- MSLIB_Set1_1125
+- MSLIB_Set1_1126
+- MSLIB_Set1_1127
+- MSLIB_Set1_1128
+- MSLIB_Set1_1129
+- MSLIB_Set1_113
+- MSLIB_Set1_1130
+- MSLIB_Set1_1131
+- MSLIB_Set1_1132
+- MSLIB_Set1_1133
+- MSLIB_Set1_1134
+- MSLIB_Set1_1135
+- MSLIB_Set1_1136
+- MSLIB_Set1_1137
+- MSLIB_Set1_1138
+- MSLIB_Set1_1139
+- MSLIB_Set1_114
+- MSLIB_Set1_1140
+- MSLIB_Set1_1141
+- MSLIB_Set1_1142
+- MSLIB_Set1_1143
+- MSLIB_Set1_1144
+- MSLIB_Set1_1145
+- MSLIB_Set1_1146
+- MSLIB_Set1_1147
+- MSLIB_Set1_1148
+- MSLIB_Set1_1149
+- MSLIB_Set1_115
+- MSLIB_Set1_1150
+- MSLIB_Set1_1151
+- MSLIB_Set1_1152
+- MSLIB_Set1_1153
+- MSLIB_Set1_1154
+- MSLIB_Set1_1155
+- MSLIB_Set1_1156
+- MSLIB_Set1_1157
+- MSLIB_Set1_1158
+- MSLIB_Set1_1159
+- MSLIB_Set1_116
+- MSLIB_Set1_1160
+- MSLIB_Set1_1161
+- MSLIB_Set1_1162
+- MSLIB_Set1_1163
+- MSLIB_Set1_1164
+- MSLIB_Set1_1165
+- MSLIB_Set1_1166
+- MSLIB_Set1_1167
+- MSLIB_Set1_1168
+- MSLIB_Set1_1169
+- MSLIB_Set1_117
+- MSLIB_Set1_1170
+- MSLIB_Set1_1171
+- MSLIB_Set1_1172
+- MSLIB_Set1_1173
+- MSLIB_Set1_1174
+- MSLIB_Set1_1175
+- MSLIB_Set1_1176
+- MSLIB_Set1_1177
+- MSLIB_Set1_1178
+- MSLIB_Set1_1179
+- MSLIB_Set1_118
+- MSLIB_Set1_1180
+- MSLIB_Set1_1181
+- MSLIB_Set1_1182
+- MSLIB_Set1_1183
+- MSLIB_Set1_1184
+- MSLIB_Set1_1185
+- MSLIB_Set1_1186
+- MSLIB_Set1_1187
+- MSLIB_Set1_1188
+- MSLIB_Set1_1189
+- MSLIB_Set1_119
+- MSLIB_Set1_1190
+- MSLIB_Set1_1191
+- MSLIB_Set1_1192
+- MSLIB_Set1_1193
+- MSLIB_Set1_1194
+- MSLIB_Set1_1195
+- MSLIB_Set1_1196
+- MSLIB_Set1_1197
+- MSLIB_Set1_1198
+- MSLIB_Set1_1199
+- MSLIB_Set1_12
+- MSLIB_Set1_120
+- MSLIB_Set1_1200
+- MSLIB_Set1_1201
+- MSLIB_Set1_1202
+- MSLIB_Set1_1203
+- MSLIB_Set1_1204
+- MSLIB_Set1_1205
+- MSLIB_Set1_1206
+- MSLIB_Set1_1207
+- MSLIB_Set1_1208
+- MSLIB_Set1_1209
+- MSLIB_Set1_121
+- MSLIB_Set1_1210
+- MSLIB_Set1_1211
+- MSLIB_Set1_1212
+- MSLIB_Set1_1213
+- MSLIB_Set1_1214
+- MSLIB_Set1_1215
+- MSLIB_Set1_1216
+- MSLIB_Set1_1217
+- MSLIB_Set1_1218
+- MSLIB_Set1_1219
+- MSLIB_Set1_122
+- MSLIB_Set1_1220
+- MSLIB_Set1_1221
+- MSLIB_Set1_1222
+- MSLIB_Set1_1223
+- MSLIB_Set1_1224
+- MSLIB_Set1_1225
+- MSLIB_Set1_1226
+- MSLIB_Set1_1227
+- MSLIB_Set1_1228
+- MSLIB_Set1_1229
+- MSLIB_Set1_123
+- MSLIB_Set1_1230
+- MSLIB_Set1_1231
+- MSLIB_Set1_1232
+- MSLIB_Set1_1233
+- MSLIB_Set1_1234
+- MSLIB_Set1_1235
+- MSLIB_Set1_1236
+- MSLIB_Set1_1237
+- MSLIB_Set1_1238
+- MSLIB_Set1_1239
+- MSLIB_Set1_124
+- MSLIB_Set1_1240
+- MSLIB_Set1_1241
+- MSLIB_Set1_1242
+- MSLIB_Set1_1243
+- MSLIB_Set1_1244
+- MSLIB_Set1_1245
+- MSLIB_Set1_1246
+- MSLIB_Set1_1247
+- MSLIB_Set1_1248
+- MSLIB_Set1_1249
+- MSLIB_Set1_125
+- MSLIB_Set1_1250
+- MSLIB_Set1_1251
+- MSLIB_Set1_1252
+- MSLIB_Set1_1253
+- MSLIB_Set1_1254
+- MSLIB_Set1_1255
+- MSLIB_Set1_1256
+- MSLIB_Set1_1257
+- MSLIB_Set1_1258
+- MSLIB_Set1_1259
+- MSLIB_Set1_126
+- MSLIB_Set1_1260
+- MSLIB_Set1_1261
+- MSLIB_Set1_1262
+- MSLIB_Set1_1263
+- MSLIB_Set1_1264
+- MSLIB_Set1_1265
+- MSLIB_Set1_1266
+- MSLIB_Set1_1267
+- MSLIB_Set1_1268
+- MSLIB_Set1_1269
+- MSLIB_Set1_127
+- MSLIB_Set1_1270
+- MSLIB_Set1_1271
+- MSLIB_Set1_1272
+- MSLIB_Set1_1273
+- MSLIB_Set1_1274
+- MSLIB_Set1_1275
+- MSLIB_Set1_1276
+- MSLIB_Set1_1277
+- MSLIB_Set1_1278
+- MSLIB_Set1_1279
+- MSLIB_Set1_128
+- MSLIB_Set1_1280
+- MSLIB_Set1_1281
+- MSLIB_Set1_1282
+- MSLIB_Set1_1283
+- MSLIB_Set1_1284
+- MSLIB_Set1_1285
+- MSLIB_Set1_1286
+- MSLIB_Set1_1287
+- MSLIB_Set1_1288
+- MSLIB_Set1_1289
+- MSLIB_Set1_129
+- MSLIB_Set1_1290
+- MSLIB_Set1_1291
+- MSLIB_Set1_1292
+- MSLIB_Set1_1293
+- MSLIB_Set1_1294
+- MSLIB_Set1_1295
+- MSLIB_Set1_1296
+- MSLIB_Set1_1297
+- MSLIB_Set1_1298
+- MSLIB_Set1_1299
+- MSLIB_Set1_13
+- MSLIB_Set1_130
+- MSLIB_Set1_1300
+- MSLIB_Set1_1301
+- MSLIB_Set1_1302
+- MSLIB_Set1_1303
+- MSLIB_Set1_1304
+- MSLIB_Set1_1305
+- MSLIB_Set1_1306
+- MSLIB_Set1_1307
+- MSLIB_Set1_1308
+- MSLIB_Set1_1309
+- MSLIB_Set1_131
+- MSLIB_Set1_1310
+- MSLIB_Set1_1311
+- MSLIB_Set1_1312
+- MSLIB_Set1_1313
+- MSLIB_Set1_1314
+- MSLIB_Set1_1315
+- MSLIB_Set1_1316
+- MSLIB_Set1_1317
+- MSLIB_Set1_1318
+- MSLIB_Set1_1319
+- MSLIB_Set1_132
+- MSLIB_Set1_1320
+- MSLIB_Set1_1321
+- MSLIB_Set1_1322
+- MSLIB_Set1_1323
+- MSLIB_Set1_1324
+- MSLIB_Set1_1325
+- MSLIB_Set1_1326
+- MSLIB_Set1_1327
+- MSLIB_Set1_1328
+- MSLIB_Set1_1329
+- MSLIB_Set1_133
+- MSLIB_Set1_1330
+- MSLIB_Set1_1331
+- MSLIB_Set1_1332
+- MSLIB_Set1_1333
+- MSLIB_Set1_1334
+- MSLIB_Set1_1335
+- MSLIB_Set1_1336
+- MSLIB_Set1_1337
+- MSLIB_Set1_1338
+- MSLIB_Set1_1339
+- MSLIB_Set1_134
+- MSLIB_Set1_1340
+- MSLIB_Set1_1341
+- MSLIB_Set1_1342
+- MSLIB_Set1_1343
+- MSLIB_Set1_1344
+- MSLIB_Set1_1345
+- MSLIB_Set1_1346
+- MSLIB_Set1_1347
+- MSLIB_Set1_1348
+- MSLIB_Set1_1349
+- MSLIB_Set1_135
+- MSLIB_Set1_1350
+- MSLIB_Set1_1351
+- MSLIB_Set1_1352
+- MSLIB_Set1_1353
+- MSLIB_Set1_1354
+- MSLIB_Set1_1355
+- MSLIB_Set1_1356
+- MSLIB_Set1_1357
+- MSLIB_Set1_1358
+- MSLIB_Set1_1359
+- MSLIB_Set1_136
+- MSLIB_Set1_1360
+- MSLIB_Set1_1361
+- MSLIB_Set1_1362
+- MSLIB_Set1_1363
+- MSLIB_Set1_1364
+- MSLIB_Set1_1365
+- MSLIB_Set1_1366
+- MSLIB_Set1_1367
+- MSLIB_Set1_1368
+- MSLIB_Set1_1369
+- MSLIB_Set1_137
+- MSLIB_Set1_1370
+- MSLIB_Set1_1371
+- MSLIB_Set1_1372
+- MSLIB_Set1_1373
+- MSLIB_Set1_1374
+- MSLIB_Set1_1375
+- MSLIB_Set1_1376
+- MSLIB_Set1_1377
+- MSLIB_Set1_1378
+- MSLIB_Set1_1379
+- MSLIB_Set1_138
+- MSLIB_Set1_1380
+- MSLIB_Set1_1381
+- MSLIB_Set1_1382
+- MSLIB_Set1_1383
+- MSLIB_Set1_1384
+- MSLIB_Set1_1385
+- MSLIB_Set1_1386
+- MSLIB_Set1_1387
+- MSLIB_Set1_1388
+- MSLIB_Set1_1389
+- MSLIB_Set1_139
+- MSLIB_Set1_1390
+- MSLIB_Set1_1391
+- MSLIB_Set1_1392
+- MSLIB_Set1_1393
+- MSLIB_Set1_1394
+- MSLIB_Set1_1395
+- MSLIB_Set1_1396
+- MSLIB_Set1_1397
+- MSLIB_Set1_1398
+- MSLIB_Set1_1399
+- MSLIB_Set1_14
+- MSLIB_Set1_140
+- MSLIB_Set1_1400
+- MSLIB_Set1_1401
+- MSLIB_Set1_1402
+- MSLIB_Set1_1403
+- MSLIB_Set1_1404
+- MSLIB_Set1_1405
+- MSLIB_Set1_1406
+- MSLIB_Set1_1407
+- MSLIB_Set1_1408
+- MSLIB_Set1_1409
+- MSLIB_Set1_141
+- MSLIB_Set1_1410
+- MSLIB_Set1_1411
+- MSLIB_Set1_1412
+- MSLIB_Set1_1413
+- MSLIB_Set1_1414
+- MSLIB_Set1_1415
+- MSLIB_Set1_1416
+- MSLIB_Set1_1417
+- MSLIB_Set1_1418
+- MSLIB_Set1_1419
+- MSLIB_Set1_142
+- MSLIB_Set1_1420
+- MSLIB_Set1_1421
+- MSLIB_Set1_1422
+- MSLIB_Set1_1423
+- MSLIB_Set1_1424
+- MSLIB_Set1_1425
+- MSLIB_Set1_1426
+- MSLIB_Set1_1427
+- MSLIB_Set1_1428
+- MSLIB_Set1_1429
+- MSLIB_Set1_143
+- MSLIB_Set1_1430
+- MSLIB_Set1_1431
+- MSLIB_Set1_1432
+- MSLIB_Set1_1433
+- MSLIB_Set1_1434
+- MSLIB_Set1_1435
+- MSLIB_Set1_1436
+- MSLIB_Set1_1437
+- MSLIB_Set1_1438
+- MSLIB_Set1_1439
+- MSLIB_Set1_144
+- MSLIB_Set1_1440
+- MSLIB_Set1_1441
+- MSLIB_Set1_1442
+- MSLIB_Set1_1443
+- MSLIB_Set1_1444
+- MSLIB_Set1_1445
+- MSLIB_Set1_1446
+- MSLIB_Set1_1447
+- MSLIB_Set1_1448
+- MSLIB_Set1_1449
+- MSLIB_Set1_145
+- MSLIB_Set1_1450
+- MSLIB_Set1_1451
+- MSLIB_Set1_1452
+- MSLIB_Set1_1453
+- MSLIB_Set1_1454
+- MSLIB_Set1_1455
+- MSLIB_Set1_1456
+- MSLIB_Set1_1457
+- MSLIB_Set1_1458
+- MSLIB_Set1_1459
+- MSLIB_Set1_146
+- MSLIB_Set1_1460
+- MSLIB_Set1_1461
+- MSLIB_Set1_1462
+- MSLIB_Set1_1463
+- MSLIB_Set1_1464
+- MSLIB_Set1_1465
+- MSLIB_Set1_1466
+
+## Status Counts
+
+- INFEASIBLE_INSTANCE_STATIC: 0
+- INVALID_INPUT_FORMAT: 0
+- SCHEDULER_FAILURE: 0
+- INVALID_SCHEDULE_VALIDATION: 0
+- MISSING_PRIORITY_RULE_RESULT: 0
+- VALID_INSTANCE: 520
+
+## Rule Failures
+
+- EST: valid=520, scheduler=0, validation=0
+- LFT: valid=520, scheduler=0, validation=0
+- MSLF: valid=520, scheduler=0, validation=0
+- MNSLK: valid=520, scheduler=0, validation=0
+- SPT: valid=520, scheduler=0, validation=0
+- LPT: valid=520, scheduler=0, validation=0
+- FCFS: valid=520, scheduler=0, validation=0
+- LST: valid=520, scheduler=0, validation=0
+- GRPW: valid=520, scheduler=0, validation=0
+- GRPW*: valid=520, scheduler=0, validation=0
+- MIS: valid=520, scheduler=0, validation=0
+
+## Makespan Summary By Rule
+
+- EST: count=520, min=12.0, max=204.0, mean=61.55769230769231, median=54.5
+- LFT: count=520, min=20.0, max=204.0, mean=66.29423076923077, median=60.0
+- MSLF: count=520, min=21.0, max=204.0, mean=74.22884615384615, median=65.0
+- MNSLK: count=520, min=21.0, max=204.0, mean=74.22884615384615, median=65.0
+- SPT: count=520, min=23.0, max=204.0, mean=79.11538461538461, median=72.0
+- LPT: count=520, min=20.0, max=204.0, mean=68.14423076923077, median=61.0
+- FCFS: count=520, min=20.0, max=204.0, mean=66.90192307692308, median=60.0
+- LST: count=520, min=12.0, max=204.0, mean=61.81153846153846, median=54.5
+- GRPW: count=520, min=12.0, max=204.0, mean=62.44615384615385, median=55.0
+- GRPW*: count=520, min=12.0, max=204.0, mean=62.50576923076923, median=54.0
+- MIS: count=520, min=20.0, max=204.0, mean=68.58076923076923, median=60.5
+
+## Exclusion Examples
+
+- None.
+
+## Validated Schedule Examples
+
+- Instance: MSLIB_Set1_1
+- Rule: EST
+- Makespan: 137.0
+- Scheduled tasks: 32
+- Schedule: `[(0, 0.0, 0.0, []), (1, 0.0, 7.0, [1, 0, 2]), (2, 0.0, 1.0, [3]), (10, 7.0, 16.0, [1, 2, 0]), (6, 7.0, 13.0, [3]), (12, 13.0, 16.0, [3]), (3, 16.0, 25.0, [1, 0, 2]), (4, 25.0, 34.0, [0, 1]), (8, 25.0, 30.0, [2, 3]), (25, 30.0, 31.0, [2]), (9, 31.0, 38.0, [2, 3]), (23, 38.0, 40.0, [1, 0]), (13, 38.0, 45.0, [3, 2]), (15, 40.0, 45.0, [1, 0]), (5, 45.0, 49.0, [3, 1, 2, 0]), (29, 49.0, 52.0, [0, 1, 2, 3]), (7, 52.0, 60.0, [1, 2, 0]), (11, 60.0, 64.0, [3, 2, 0, 1]), (24, 64.0, 67.0, [3, 0, 1, 2]), (16, 67.0, 71.0, [0, 1, 3]), (20, 71.0, 78.0, [2, 0, 1]), (17, 78.0, 85.0, [0, 1, 2]), (18, 85.0, 87.0, [3, 2, 0, 1]), (19, 87.0, 95.0, [0]), (26, 87.0, 89.0, [1, 2]), (27, 89.0, 97.0, [1, 3]), (30, 97.0, 107.0, [2, 1, 0]), (14, 107.0, 110.0, [3, 1, 2, 0]), (21, 110.0, 120.0, [2, 0, 1]), (28, 120.0, 128.0, [3, 2, 0, 1]), (22, 128.0, 137.0, [0, 1, 2]), (31, 137.0, 137.0, [])]`
+- Instance: MSLIB_Set1_1
+- Rule: LFT
+- Makespan: 135.0
+- Scheduled tasks: 32
+- Schedule: `[(0, 0.0, 0.0, []), (1, 0.0, 7.0, [1, 0, 2]), (2, 0.0, 1.0, [3]), (14, 7.0, 10.0, [3, 1, 2, 0]), (7, 10.0, 18.0, [1, 2, 0]), (6, 10.0, 16.0, [3]), (11, 18.0, 22.0, [3, 2, 0, 1]), (3, 22.0, 31.0, [1, 0, 2]), (12, 22.0, 25.0, [3]), (15, 31.0, 36.0, [1, 0]), (9, 31.0, 38.0, [2, 3]), (4, 36.0, 45.0, [0, 1]), (23, 45.0, 47.0, [1, 0]), (8, 45.0, 50.0, [2, 3]), (25, 50.0, 51.0, [0]), (13, 50.0, 57.0, [1, 2]), (27, 51.0, 59.0, [0, 3]), (26, 57.0, 59.0, [1, 2]), (5, 59.0, 63.0, [3, 1, 2, 0]), (22, 63.0, 72.0, [0, 1, 2]), (10, 72.0, 81.0, [1, 2, 0]), (17, 81.0, 88.0, [0, 1, 2]), (18, 88.0, 90.0, [3, 2, 0, 1]), (19, 90.0, 98.0, [0]), (16, 90.0, 94.0, [1, 2, 3]), (20, 94.0, 101.0, [3, 2, 1]), (21, 101.0, 111.0, [2, 0, 1]), (24, 111.0, 114.0, [3, 0, 1, 2]), (28, 114.0, 122.0, [3, 2, 0, 1]), (29, 122.0, 125.0, [0, 1, 2, 3]), (30, 125.0, 135.0, [2, 1, 0]), (31, 135.0, 135.0, [])]`
+- Instance: MSLIB_Set1_1
+- Rule: MSLF
+- Makespan: 144.0
+- Scheduled tasks: 32
+- Schedule: `[(0, 0.0, 0.0, []), (1, 0.0, 7.0, [1, 0, 2]), (14, 7.0, 10.0, [3, 1, 2, 0]), (7, 10.0, 18.0, [1, 2, 0]), (11, 18.0, 22.0, [3, 2, 0, 1]), (3, 22.0, 31.0, [1, 0, 2]), (2, 22.0, 23.0, [3]), (6, 23.0, 29.0, [3]), (12, 29.0, 32.0, [3]), (10, 31.0, 40.0, [1, 2, 0]), (4, 40.0, 49.0, [0, 1]), (9, 40.0, 47.0, [2, 3]), (23, 49.0, 51.0, [1, 0]), (13, 49.0, 56.0, [3, 2]), (15, 51.0, 56.0, [1, 0]), (21, 56.0, 66.0, [2, 0, 1]), (17, 66.0, 73.0, [0, 1, 2]), (27, 73.0, 81.0, [0, 3]), (26, 73.0, 75.0, [1, 2]), (28, 81.0, 89.0, [3, 2, 0, 1]), (5, 89.0, 93.0, [3, 1, 2, 0]), (22, 93.0, 102.0, [0, 1, 2]), (24, 102.0, 105.0, [3, 0, 1, 2]), (8, 105.0, 110.0, [2, 3]), (25, 110.0, 111.0, [0]), (16, 110.0, 114.0, [1, 2, 3]), (20, 114.0, 121.0, [2, 0, 1]), (18, 121.0, 123.0, [3, 2, 0, 1]), (19, 123.0, 131.0, [0]), (30, 131.0, 141.0, [2, 1, 0]), (29, 141.0, 144.0, [0, 1, 2, 3]), (31, 144.0, 144.0, [])]`
+- Instance: MSLIB_Set1_1
+- Rule: MNSLK
+- Makespan: 144.0
+- Scheduled tasks: 32
+- Schedule: `[(0, 0.0, 0.0, []), (1, 0.0, 7.0, [1, 0, 2]), (14, 7.0, 10.0, [3, 1, 2, 0]), (7, 10.0, 18.0, [1, 2, 0]), (11, 18.0, 22.0, [3, 2, 0, 1]), (3, 22.0, 31.0, [1, 0, 2]), (2, 22.0, 23.0, [3]), (6, 23.0, 29.0, [3]), (12, 29.0, 32.0, [3]), (10, 31.0, 40.0, [1, 2, 0]), (4, 40.0, 49.0, [0, 1]), (9, 40.0, 47.0, [2, 3]), (23, 49.0, 51.0, [1, 0]), (13, 49.0, 56.0, [3, 2]), (15, 51.0, 56.0, [1, 0]), (21, 56.0, 66.0, [2, 0, 1]), (17, 66.0, 73.0, [0, 1, 2]), (27, 73.0, 81.0, [0, 3]), (26, 73.0, 75.0, [1, 2]), (28, 81.0, 89.0, [3, 2, 0, 1]), (5, 89.0, 93.0, [3, 1, 2, 0]), (22, 93.0, 102.0, [0, 1, 2]), (24, 102.0, 105.0, [3, 0, 1, 2]), (8, 105.0, 110.0, [2, 3]), (25, 110.0, 111.0, [0]), (16, 110.0, 114.0, [1, 2, 3]), (20, 114.0, 121.0, [2, 0, 1]), (18, 121.0, 123.0, [3, 2, 0, 1]), (19, 123.0, 131.0, [0]), (30, 131.0, 141.0, [2, 1, 0]), (29, 141.0, 144.0, [0, 1, 2, 3]), (31, 144.0, 144.0, [])]`
+- Instance: MSLIB_Set1_1
+- Rule: SPT
+- Makespan: 135.0
+- Scheduled tasks: 32
+- Schedule: `[(0, 0.0, 0.0, []), (2, 0.0, 1.0, [0]), (12, 0.0, 3.0, [1]), (8, 0.0, 5.0, [2, 3]), (15, 3.0, 8.0, [1, 0]), (6, 5.0, 11.0, [3]), (1, 8.0, 15.0, [1, 0, 2]), (25, 15.0, 16.0, [0]), (26, 15.0, 17.0, [1, 2]), (13, 16.0, 23.0, [3, 0]), (9, 17.0, 24.0, [1, 2]), (27, 23.0, 31.0, [0, 3]), (4, 24.0, 33.0, [2, 1]), (23, 33.0, 35.0, [1, 0]), (18, 35.0, 37.0, [3, 2, 0, 1]), (14, 37.0, 40.0, [3, 1, 2, 0]), (5, 40.0, 44.0, [3, 1, 2, 0]), (29, 44.0, 47.0, [0, 1, 2, 3]), (16, 47.0, 51.0, [0, 1, 3]), (17, 51.0, 58.0, [0, 1, 2]), (7, 58.0, 66.0, [1, 2, 0]), (11, 66.0, 70.0, [3, 2, 0, 1]), (24, 70.0, 73.0, [3, 0, 1, 2]), (28, 73.0, 81.0, [3, 2, 0, 1]), (3, 81.0, 90.0, [1, 0, 2]), (22, 90.0, 99.0, [0, 1, 2]), (10, 99.0, 108.0, [1, 2, 0]), (20, 108.0, 115.0, [2, 0, 1]), (19, 108.0, 116.0, [3]), (21, 115.0, 125.0, [2, 0, 1]), (30, 125.0, 135.0, [2, 1, 0]), (31, 135.0, 135.0, [])]`

@@ -1,0 +1,521 @@
+{
+  "model_used": "A",
+  "top_1": {
+    "best_examples": [
+      {
+        "best_makespan": 163.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1006",
+        "recommended_best_makespan": 163.0,
+        "recommended_rules": [
+          "SPT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST",
+          "LFT",
+          "MSLF",
+          "MNSLK",
+          "SPT",
+          "LPT",
+          "FCFS",
+          "LST",
+          "GRPW",
+          "GRPW*",
+          "MIS"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 67.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1082",
+        "recommended_best_makespan": 67.0,
+        "recommended_rules": [
+          "LST"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LST",
+          "GRPW",
+          "GRPW*"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 52.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1463",
+        "recommended_best_makespan": 52.0,
+        "recommended_rules": [
+          "EST"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": true
+      }
+    ],
+    "hit_at_k": 0.46794871794871795,
+    "max_relative_regret": 0.4230769230769231,
+    "mean_relative_regret": 0.06298822757594352,
+    "median_examples": [
+      {
+        "best_makespan": 88.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1060",
+        "recommended_best_makespan": 90.0,
+        "recommended_rules": [
+          "LST"
+        ],
+        "relative_regret": 0.022727272727272728,
+        "true_label_rules": [
+          "LFT"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 72.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1058",
+        "recommended_best_makespan": 74.0,
+        "recommended_rules": [
+          "GRPW"
+        ],
+        "relative_regret": 0.027777777777777776,
+        "true_label_rules": [
+          "LFT",
+          "LST"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 36.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1127",
+        "recommended_best_makespan": 37.0,
+        "recommended_rules": [
+          "LST"
+        ],
+        "relative_regret": 0.027777777777777776,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": false
+      }
+    ],
+    "median_relative_regret": 0.025252525252525252,
+    "rule_evaluations_avoided_percent": 90.9090909090909,
+    "worst_examples": [
+      {
+        "best_makespan": 22.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1305",
+        "recommended_best_makespan": 28.0,
+        "recommended_rules": [
+          "EST"
+        ],
+        "relative_regret": 0.2727272727272727,
+        "true_label_rules": [
+          "GRPW",
+          "GRPW*"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 31.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1151",
+        "recommended_best_makespan": 41.0,
+        "recommended_rules": [
+          "LFT"
+        ],
+        "relative_regret": 0.3225806451612903,
+        "true_label_rules": [
+          "LST"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 52.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1451",
+        "recommended_best_makespan": 74.0,
+        "recommended_rules": [
+          "GRPW*"
+        ],
+        "relative_regret": 0.4230769230769231,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": false
+      }
+    ],
+    "zero_regret_rate": 0.46794871794871795
+  },
+  "top_3": {
+    "best_examples": [
+      {
+        "best_makespan": 24.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1249",
+        "recommended_best_makespan": 24.0,
+        "recommended_rules": [
+          "EST",
+          "LST",
+          "GRPW*"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LST",
+          "GRPW",
+          "GRPW*"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 163.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1006",
+        "recommended_best_makespan": 163.0,
+        "recommended_rules": [
+          "SPT",
+          "MSLF",
+          "LFT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST",
+          "LFT",
+          "MSLF",
+          "MNSLK",
+          "SPT",
+          "LPT",
+          "FCFS",
+          "LST",
+          "GRPW",
+          "GRPW*",
+          "MIS"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 31.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1151",
+        "recommended_best_makespan": 31.0,
+        "recommended_rules": [
+          "LFT",
+          "LST",
+          "GRPW"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LST"
+        ],
+        "zero_regret": true
+      }
+    ],
+    "hit_at_k": 0.7307692307692307,
+    "max_relative_regret": 0.20967741935483872,
+    "mean_relative_regret": 0.021861835348070235,
+    "median_examples": [
+      {
+        "best_makespan": 66.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1411",
+        "recommended_best_makespan": 66.0,
+        "recommended_rules": [
+          "LST",
+          "EST",
+          "GRPW*"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 155.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1322",
+        "recommended_best_makespan": 155.0,
+        "recommended_rules": [
+          "MIS",
+          "EST",
+          "LFT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 27.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1301",
+        "recommended_best_makespan": 27.0,
+        "recommended_rules": [
+          "EST",
+          "LST",
+          "GRPW"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST",
+          "LST"
+        ],
+        "zero_regret": true
+      }
+    ],
+    "median_relative_regret": 0.0,
+    "rule_evaluations_avoided_percent": 72.72727272727273,
+    "worst_examples": [
+      {
+        "best_makespan": 37.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_106",
+        "recommended_best_makespan": 44.0,
+        "recommended_rules": [
+          "GRPW*",
+          "FCFS",
+          "LST"
+        ],
+        "relative_regret": 0.1891891891891892,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 46.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1406",
+        "recommended_best_makespan": 55.0,
+        "recommended_rules": [
+          "GRPW*",
+          "LST",
+          "GRPW"
+        ],
+        "relative_regret": 0.1956521739130435,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 62.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1063",
+        "recommended_best_makespan": 75.0,
+        "recommended_rules": [
+          "GRPW*",
+          "GRPW",
+          "EST"
+        ],
+        "relative_regret": 0.20967741935483872,
+        "true_label_rules": [
+          "LST"
+        ],
+        "zero_regret": false
+      }
+    ],
+    "zero_regret_rate": 0.717948717948718
+  },
+  "top_5": {
+    "best_examples": [
+      {
+        "best_makespan": 24.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1249",
+        "recommended_best_makespan": 24.0,
+        "recommended_rules": [
+          "EST",
+          "LST",
+          "GRPW*",
+          "GRPW",
+          "LPT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LST",
+          "GRPW",
+          "GRPW*"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 62.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1085",
+        "recommended_best_makespan": 62.0,
+        "recommended_rules": [
+          "LST",
+          "GRPW",
+          "GRPW*",
+          "EST",
+          "LFT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LFT"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 163.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1006",
+        "recommended_best_makespan": 163.0,
+        "recommended_rules": [
+          "SPT",
+          "MSLF",
+          "LFT",
+          "LPT",
+          "FCFS"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST",
+          "LFT",
+          "MSLF",
+          "MNSLK",
+          "SPT",
+          "LPT",
+          "FCFS",
+          "LST",
+          "GRPW",
+          "GRPW*",
+          "MIS"
+        ],
+        "zero_regret": true
+      }
+    ],
+    "hit_at_k": 0.8974358974358975,
+    "max_relative_regret": 0.18421052631578946,
+    "mean_relative_regret": 0.005732859502754478,
+    "median_examples": [
+      {
+        "best_makespan": 32.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_111",
+        "recommended_best_makespan": 32.0,
+        "recommended_rules": [
+          "EST",
+          "GRPW*",
+          "LST",
+          "MIS",
+          "GRPW"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "GRPW",
+          "GRPW*"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 49.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1112",
+        "recommended_best_makespan": 49.0,
+        "recommended_rules": [
+          "EST",
+          "LST",
+          "GRPW",
+          "GRPW*",
+          "LFT"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "LST"
+        ],
+        "zero_regret": true
+      },
+      {
+        "best_makespan": 54.0,
+        "hit": true,
+        "instance": "MSLIB_Set1_1092",
+        "recommended_best_makespan": 54.0,
+        "recommended_rules": [
+          "GRPW",
+          "GRPW*",
+          "LFT",
+          "LPT",
+          "EST"
+        ],
+        "relative_regret": 0.0,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": true
+      }
+    ],
+    "median_relative_regret": 0.0,
+    "rule_evaluations_avoided_percent": 54.54545454545455,
+    "worst_examples": [
+      {
+        "best_makespan": 76.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1374",
+        "recommended_best_makespan": 85.0,
+        "recommended_rules": [
+          "EST",
+          "MNSLK",
+          "LST",
+          "MSLF",
+          "LPT"
+        ],
+        "relative_regret": 0.11842105263157894,
+        "true_label_rules": [
+          "SPT",
+          "FCFS",
+          "GRPW",
+          "GRPW*",
+          "MIS"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 59.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1124",
+        "recommended_best_makespan": 66.0,
+        "recommended_rules": [
+          "GRPW*",
+          "LST",
+          "GRPW",
+          "EST",
+          "LFT"
+        ],
+        "relative_regret": 0.11864406779661017,
+        "true_label_rules": [
+          "LPT"
+        ],
+        "zero_regret": false
+      },
+      {
+        "best_makespan": 38.0,
+        "hit": false,
+        "instance": "MSLIB_Set1_1200",
+        "recommended_best_makespan": 45.0,
+        "recommended_rules": [
+          "GRPW",
+          "GRPW*",
+          "LST",
+          "FCFS",
+          "LPT"
+        ],
+        "relative_regret": 0.18421052631578946,
+        "true_label_rules": [
+          "EST"
+        ],
+        "zero_regret": false
+      }
+    ],
+    "zero_regret_rate": 0.8910256410256411
+  }
+}

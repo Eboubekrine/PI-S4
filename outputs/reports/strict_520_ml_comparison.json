@@ -1,0 +1,1590 @@
+{
+  "configs": {
+    "A": {
+      "at_least_one_label_hit_rate": 0.5384615384615384,
+      "exact_match_ratio": 0.21153846153846154,
+      "hamming_loss": 0.18822843822843824,
+      "jaccard_score": 0.34882062382062384,
+      "macro_f1": 0.5601362690371549,
+      "macro_precision": 0.6021746117416442,
+      "macro_recall": 0.534926959552628,
+      "micro_f1": 0.518628912071535,
+      "model_path": "outputs\\models\\strict_520_seed_42\\a_binary_relevance_xgboost.joblib",
+      "n_input_features": 52,
+      "n_model_features": 52,
+      "pca_explained_variance_ratio": [],
+      "pca_total_explained_variance": null,
+      "per_rule": {
+        "EST": {
+          "f1": 0.5751633986928104,
+          "precision": 0.5432098765432098,
+          "predicted_positive": 81,
+          "recall": 0.6111111111111112,
+          "support": 72
+        },
+        "FCFS": {
+          "f1": 0.5,
+          "precision": 0.47058823529411764,
+          "predicted_positive": 17,
+          "recall": 0.5333333333333333,
+          "support": 15
+        },
+        "GRPW": {
+          "f1": 0.44680851063829785,
+          "precision": 0.5526315789473685,
+          "predicted_positive": 38,
+          "recall": 0.375,
+          "support": 56
+        },
+        "GRPW*": {
+          "f1": 0.4,
+          "precision": 0.475,
+          "predicted_positive": 40,
+          "recall": 0.34545454545454546,
+          "support": 55
+        },
+        "LFT": {
+          "f1": 0.47368421052631576,
+          "precision": 0.6923076923076923,
+          "predicted_positive": 13,
+          "recall": 0.36,
+          "support": 25
+        },
+        "LPT": {
+          "f1": 0.5882352941176471,
+          "precision": 0.5882352941176471,
+          "predicted_positive": 17,
+          "recall": 0.5882352941176471,
+          "support": 17
+        },
+        "LST": {
+          "f1": 0.47619047619047616,
+          "precision": 0.47619047619047616,
+          "predicted_positive": 63,
+          "recall": 0.47619047619047616,
+          "support": 63
+        },
+        "MIS": {
+          "f1": 0.48,
+          "precision": 0.5,
+          "predicted_positive": 12,
+          "recall": 0.46153846153846156,
+          "support": 13
+        },
+        "MNSLK": {
+          "f1": 0.8333333333333334,
+          "precision": 0.8333333333333334,
+          "predicted_positive": 12,
+          "recall": 0.8333333333333334,
+          "support": 12
+        },
+        "MSLF": {
+          "f1": 0.8695652173913043,
+          "precision": 0.9090909090909091,
+          "predicted_positive": 11,
+          "recall": 0.8333333333333334,
+          "support": 12
+        },
+        "SPT": {
+          "f1": 0.5185185185185185,
+          "precision": 0.5833333333333334,
+          "predicted_positive": 12,
+          "recall": 0.4666666666666667,
+          "support": 15
+        }
+      },
+      "predicted_positive_count": {
+        "EST": 81,
+        "FCFS": 17,
+        "GRPW": 38,
+        "GRPW*": 40,
+        "LFT": 13,
+        "LPT": 17,
+        "LST": 63,
+        "MIS": 12,
+        "MNSLK": 12,
+        "MSLF": 11,
+        "SPT": 12
+      },
+      "probability_summary": {
+        "EST": {
+          "max": 0.9933059811592102,
+          "mean": 0.4767489433288574,
+          "min": 0.010919365100562572
+        },
+        "FCFS": {
+          "max": 0.9833102822303772,
+          "mean": 0.12057194113731384,
+          "min": 0.0005668497760780156
+        },
+        "GRPW": {
+          "max": 0.979334831237793,
+          "mean": 0.2984541356563568,
+          "min": 0.007082160096615553
+        },
+        "GRPW*": {
+          "max": 0.9830999374389648,
+          "mean": 0.2996860444545746,
+          "min": 0.006898429710417986
+        },
+        "LFT": {
+          "max": 0.985577404499054,
+          "mean": 0.1172887459397316,
+          "min": 0.0009750624885782599
+        },
+        "LPT": {
+          "max": 0.993617057800293,
+          "mean": 0.1537354737520218,
+          "min": 0.00044750008964911103
+        },
+        "LST": {
+          "max": 0.9508753418922424,
+          "mean": 0.4070422947406769,
+          "min": 0.010395959950983524
+        },
+        "MIS": {
+          "max": 0.9797226786613464,
+          "mean": 0.08649881929159164,
+          "min": 0.00042784426477737725
+        },
+        "MNSLK": {
+          "max": 0.9989311099052429,
+          "mean": 0.08755546063184738,
+          "min": 0.00031969454721547663
+        },
+        "MSLF": {
+          "max": 0.9981316924095154,
+          "mean": 0.08364862948656082,
+          "min": 0.0003758287348318845
+        },
+        "SPT": {
+          "max": 0.9972625970840454,
+          "mean": 0.07291912287473679,
+          "min": 0.0004236589011270553
+        }
+      },
+      "runtime_seconds": 1.0757970999984536,
+      "selected_feature_names": [
+        "n_activities",
+        "n_resources",
+        "n_skills",
+        "activities_per_resource",
+        "skills_per_resource",
+        "resource_density",
+        "avg_duration",
+        "std_duration",
+        "min_duration",
+        "max_duration",
+        "total_duration",
+        "duration_range",
+        "duration_cv",
+        "CNC",
+        "network_density",
+        "OS",
+        "SP",
+        "avg_in_degree",
+        "max_in_degree",
+        "std_in_degree",
+        "avg_out_degree",
+        "max_out_degree",
+        "std_out_degree",
+        "network_complexity",
+        "start_nodes_ratio",
+        "end_nodes_ratio",
+        "SF",
+        "SF_alpha",
+        "avg_skills_per_activity",
+        "max_skills_per_activity",
+        "min_skills_per_activity",
+        "std_skills_per_activity",
+        "skill_demand_intensity",
+        "SS",
+        "SS_alpha",
+        "avg_skills_per_resource",
+        "max_skills_per_resource",
+        "min_skills_per_resource",
+        "resource_flexibility",
+        "RA",
+        "RA_alpha",
+        "avg_skill_coverage",
+        "min_skill_coverage",
+        "skill_coverage_balance",
+        "project_est_span",
+        "project_lst_span",
+        "project_duration_est",
+        "avg_float",
+        "std_float",
+        "max_float",
+        "critical_activities_ratio",
+        "float_distribution"
+      ],
+      "selected_feature_ranking": [],
+      "thresholds": {
+        "EST": 0.5,
+        "FCFS": 0.5,
+        "GRPW": 0.5,
+        "GRPW*": 0.5,
+        "LFT": 0.5,
+        "LPT": 0.5,
+        "LST": 0.5,
+        "MIS": 0.5,
+        "MNSLK": 0.5,
+        "MSLF": 0.5,
+        "SPT": 0.5
+      },
+      "true_subset_accuracy": 0.21153846153846154
+    },
+    "B": {
+      "at_least_one_label_hit_rate": 0.5384615384615384,
+      "exact_match_ratio": 0.2564102564102564,
+      "hamming_loss": 0.18706293706293706,
+      "jaccard_score": 0.3785159285159285,
+      "macro_f1": 0.541537051613063,
+      "macro_precision": 0.5951392265684495,
+      "macro_recall": 0.5116725995335623,
+      "micro_f1": 0.5143721633888049,
+      "model_path": "outputs\\models\\strict_520_seed_42\\b_binary_relevance_xgboost.joblib",
+      "n_input_features": 52,
+      "n_model_features": 25,
+      "pca_explained_variance_ratio": [],
+      "pca_total_explained_variance": null,
+      "per_rule": {
+        "EST": {
+          "f1": 0.6163522012578616,
+          "precision": 0.5632183908045977,
+          "predicted_positive": 87,
+          "recall": 0.6805555555555556,
+          "support": 72
+        },
+        "FCFS": {
+          "f1": 0.35714285714285715,
+          "precision": 0.38461538461538464,
+          "predicted_positive": 13,
+          "recall": 0.3333333333333333,
+          "support": 15
+        },
+        "GRPW": {
+          "f1": 0.3409090909090909,
+          "precision": 0.46875,
+          "predicted_positive": 32,
+          "recall": 0.26785714285714285,
+          "support": 56
+        },
+        "GRPW*": {
+          "f1": 0.41304347826086957,
+          "precision": 0.5135135135135135,
+          "predicted_positive": 37,
+          "recall": 0.34545454545454546,
+          "support": 55
+        },
+        "LFT": {
+          "f1": 0.47368421052631576,
+          "precision": 0.6923076923076923,
+          "predicted_positive": 13,
+          "recall": 0.36,
+          "support": 25
+        },
+        "LPT": {
+          "f1": 0.6285714285714286,
+          "precision": 0.6111111111111112,
+          "predicted_positive": 18,
+          "recall": 0.6470588235294118,
+          "support": 17
+        },
+        "LST": {
+          "f1": 0.4838709677419355,
+          "precision": 0.4918032786885246,
+          "predicted_positive": 61,
+          "recall": 0.47619047619047616,
+          "support": 63
+        },
+        "MIS": {
+          "f1": 0.4166666666666667,
+          "precision": 0.45454545454545453,
+          "predicted_positive": 11,
+          "recall": 0.38461538461538464,
+          "support": 13
+        },
+        "MNSLK": {
+          "f1": 0.8333333333333334,
+          "precision": 0.8333333333333334,
+          "predicted_positive": 12,
+          "recall": 0.8333333333333334,
+          "support": 12
+        },
+        "MSLF": {
+          "f1": 0.8333333333333334,
+          "precision": 0.8333333333333334,
+          "predicted_positive": 12,
+          "recall": 0.8333333333333334,
+          "support": 12
+        },
+        "SPT": {
+          "f1": 0.56,
+          "precision": 0.7,
+          "predicted_positive": 10,
+          "recall": 0.4666666666666667,
+          "support": 15
+        }
+      },
+      "predicted_positive_count": {
+        "EST": 87,
+        "FCFS": 13,
+        "GRPW": 32,
+        "GRPW*": 37,
+        "LFT": 13,
+        "LPT": 18,
+        "LST": 61,
+        "MIS": 11,
+        "MNSLK": 12,
+        "MSLF": 12,
+        "SPT": 10
+      },
+      "probability_summary": {
+        "EST": {
+          "max": 0.9888820052146912,
+          "mean": 0.48334771394729614,
+          "min": 0.010874380357563496
+        },
+        "FCFS": {
+          "max": 0.9755610823631287,
+          "mean": 0.11120592057704926,
+          "min": 0.0003818318946287036
+        },
+        "GRPW": {
+          "max": 0.9767419099807739,
+          "mean": 0.2930033206939697,
+          "min": 0.008949476294219494
+        },
+        "GRPW*": {
+          "max": 0.9689204692840576,
+          "mean": 0.3076145350933075,
+          "min": 0.005193904507905245
+        },
+        "LFT": {
+          "max": 0.971077561378479,
+          "mean": 0.11507417261600494,
+          "min": 0.0011940400581806898
+        },
+        "LPT": {
+          "max": 0.9952296018600464,
+          "mean": 0.1484513133764267,
+          "min": 0.0006297255749814212
+        },
+        "LST": {
+          "max": 0.9451267719268799,
+          "mean": 0.40872812271118164,
+          "min": 0.010297841392457485
+        },
+        "MIS": {
+          "max": 0.9413153529167175,
+          "mean": 0.08445867151021957,
+          "min": 0.00029649570933543146
+        },
+        "MNSLK": {
+          "max": 0.9985886216163635,
+          "mean": 0.08774921298027039,
+          "min": 0.0003088868106715381
+        },
+        "MSLF": {
+          "max": 0.9968963861465454,
+          "mean": 0.08700338006019592,
+          "min": 0.0002899285755120218
+        },
+        "SPT": {
+          "max": 0.9950203895568848,
+          "mean": 0.06858346611261368,
+          "min": 0.00039953881059773266
+        }
+      },
+      "runtime_seconds": 3.060836799995741,
+      "selected_feature_names": [
+        "std_in_degree",
+        "network_density",
+        "std_duration",
+        "CNC",
+        "std_out_degree",
+        "max_float",
+        "std_float",
+        "n_resources",
+        "skills_per_resource",
+        "avg_out_degree",
+        "network_complexity",
+        "OS",
+        "skill_coverage_balance",
+        "avg_float",
+        "avg_in_degree",
+        "activities_per_resource",
+        "float_distribution",
+        "total_duration",
+        "SS_alpha",
+        "resource_density",
+        "project_est_span",
+        "duration_cv",
+        "resource_flexibility",
+        "max_out_degree",
+        "RA_alpha"
+      ],
+      "selected_feature_ranking": [
+        {
+          "feature": "std_in_degree",
+          "importance": 0.07769503176894123
+        },
+        {
+          "feature": "network_density",
+          "importance": 0.0721675585281491
+        },
+        {
+          "feature": "std_duration",
+          "importance": 0.05104094945020605
+        },
+        {
+          "feature": "CNC",
+          "importance": 0.05082651864741995
+        },
+        {
+          "feature": "std_out_degree",
+          "importance": 0.04912230517692075
+        },
+        {
+          "feature": "max_float",
+          "importance": 0.0428027249665574
+        },
+        {
+          "feature": "std_float",
+          "importance": 0.03902246955383172
+        },
+        {
+          "feature": "n_resources",
+          "importance": 0.038612310239887954
+        },
+        {
+          "feature": "skills_per_resource",
+          "importance": 0.03838566945045752
+        },
+        {
+          "feature": "avg_out_degree",
+          "importance": 0.03751286252537421
+        },
+        {
+          "feature": "network_complexity",
+          "importance": 0.03723188554741311
+        },
+        {
+          "feature": "OS",
+          "importance": 0.037223638062709605
+        },
+        {
+          "feature": "skill_coverage_balance",
+          "importance": 0.03493026282340289
+        },
+        {
+          "feature": "avg_float",
+          "importance": 0.031568206257171404
+        },
+        {
+          "feature": "avg_in_degree",
+          "importance": 0.02913271669596711
+        },
+        {
+          "feature": "activities_per_resource",
+          "importance": 0.027526604560573032
+        },
+        {
+          "feature": "float_distribution",
+          "importance": 0.02733177577015535
+        },
+        {
+          "feature": "total_duration",
+          "importance": 0.025337619356381874
+        },
+        {
+          "feature": "SS_alpha",
+          "importance": 0.022428267162459856
+        },
+        {
+          "feature": "resource_density",
+          "importance": 0.020696085286629987
+        },
+        {
+          "feature": "project_est_span",
+          "importance": 0.018441192187053507
+        },
+        {
+          "feature": "duration_cv",
+          "importance": 0.015839588899805097
+        },
+        {
+          "feature": "resource_flexibility",
+          "importance": 0.013764492777927826
+        },
+        {
+          "feature": "max_out_degree",
+          "importance": 0.013452688261473628
+        },
+        {
+          "feature": "RA_alpha",
+          "importance": 0.013391045878621399
+        }
+      ],
+      "thresholds": {
+        "EST": 0.5,
+        "FCFS": 0.5,
+        "GRPW": 0.5,
+        "GRPW*": 0.5,
+        "LFT": 0.5,
+        "LPT": 0.5,
+        "LST": 0.5,
+        "MIS": 0.5,
+        "MNSLK": 0.5,
+        "MSLF": 0.5,
+        "SPT": 0.5
+      },
+      "true_subset_accuracy": 0.2564102564102564
+    },
+    "C": {
+      "at_least_one_label_hit_rate": 0.5448717948717948,
+      "exact_match_ratio": 0.19230769230769232,
+      "hamming_loss": 0.1998834498834499,
+      "jaccard_score": 0.3495726495726496,
+      "macro_f1": 0.4808917066099008,
+      "macro_precision": 0.5424571785876825,
+      "macro_recall": 0.443292560084004,
+      "micro_f1": 0.4779299847792998,
+      "model_path": "outputs\\models\\strict_520_seed_42\\c_binary_relevance_xgboost.joblib",
+      "n_input_features": 52,
+      "n_model_features": 10,
+      "pca_explained_variance_ratio": [
+        0.3706362621852687,
+        0.18871691782562125,
+        0.09328638161554788,
+        0.07130205197863472,
+        0.06678317271790288,
+        0.05072449863245348,
+        0.04537853793121576,
+        0.03113830745806829,
+        0.027080286533928005,
+        0.016453747927261158
+      ],
+      "pca_total_explained_variance": 0.9615001648059022,
+      "per_rule": {
+        "EST": {
+          "f1": 0.581081081081081,
+          "precision": 0.5657894736842105,
+          "predicted_positive": 76,
+          "recall": 0.5972222222222222,
+          "support": 72
+        },
+        "FCFS": {
+          "f1": 0.5,
+          "precision": 0.5384615384615384,
+          "predicted_positive": 13,
+          "recall": 0.4666666666666667,
+          "support": 15
+        },
+        "GRPW": {
+          "f1": 0.35294117647058826,
+          "precision": 0.5172413793103449,
+          "predicted_positive": 29,
+          "recall": 0.26785714285714285,
+          "support": 56
+        },
+        "GRPW*": {
+          "f1": 0.45098039215686275,
+          "precision": 0.48936170212765956,
+          "predicted_positive": 47,
+          "recall": 0.41818181818181815,
+          "support": 55
+        },
+        "LFT": {
+          "f1": 0.3783783783783784,
+          "precision": 0.5833333333333334,
+          "predicted_positive": 12,
+          "recall": 0.28,
+          "support": 25
+        },
+        "LPT": {
+          "f1": 0.47058823529411764,
+          "precision": 0.47058823529411764,
+          "predicted_positive": 17,
+          "recall": 0.47058823529411764,
+          "support": 17
+        },
+        "LST": {
+          "f1": 0.4496124031007752,
+          "precision": 0.4393939393939394,
+          "predicted_positive": 66,
+          "recall": 0.4603174603174603,
+          "support": 63
+        },
+        "MIS": {
+          "f1": 0.6153846153846154,
+          "precision": 0.6153846153846154,
+          "predicted_positive": 13,
+          "recall": 0.6153846153846154,
+          "support": 13
+        },
+        "MNSLK": {
+          "f1": 0.47619047619047616,
+          "precision": 0.5555555555555556,
+          "predicted_positive": 9,
+          "recall": 0.4166666666666667,
+          "support": 12
+        },
+        "MSLF": {
+          "f1": 0.47619047619047616,
+          "precision": 0.5555555555555556,
+          "predicted_positive": 9,
+          "recall": 0.4166666666666667,
+          "support": 12
+        },
+        "SPT": {
+          "f1": 0.5384615384615384,
+          "precision": 0.6363636363636364,
+          "predicted_positive": 11,
+          "recall": 0.4666666666666667,
+          "support": 15
+        }
+      },
+      "predicted_positive_count": {
+        "EST": 76,
+        "FCFS": 13,
+        "GRPW": 29,
+        "GRPW*": 47,
+        "LFT": 12,
+        "LPT": 17,
+        "LST": 66,
+        "MIS": 13,
+        "MNSLK": 9,
+        "MSLF": 9,
+        "SPT": 11
+      },
+      "probability_summary": {
+        "EST": {
+          "max": 0.9871106147766113,
+          "mean": 0.47572198510169983,
+          "min": 0.026081981137394905
+        },
+        "FCFS": {
+          "max": 0.9704947471618652,
+          "mean": 0.12430205941200256,
+          "min": 0.000951046182308346
+        },
+        "GRPW": {
+          "max": 0.9564768671989441,
+          "mean": 0.28456640243530273,
+          "min": 0.0072497115470469
+        },
+        "GRPW*": {
+          "max": 0.9067272543907166,
+          "mean": 0.32151275873184204,
+          "min": 0.01129850372672081
+        },
+        "LFT": {
+          "max": 0.9739406108856201,
+          "mean": 0.11461484432220459,
+          "min": 0.0012303354451432824
+        },
+        "LPT": {
+          "max": 0.9425959587097168,
+          "mean": 0.14066562056541443,
+          "min": 0.0015835606027394533
+        },
+        "LST": {
+          "max": 0.8988590836524963,
+          "mean": 0.39922189712524414,
+          "min": 0.016223231330513954
+        },
+        "MIS": {
+          "max": 0.9582131505012512,
+          "mean": 0.09658920019865036,
+          "min": 0.0004612632328644395
+        },
+        "MNSLK": {
+          "max": 0.9902482628822327,
+          "mean": 0.06485116481781006,
+          "min": 0.00042183155892416835
+        },
+        "MSLF": {
+          "max": 0.9871292114257812,
+          "mean": 0.06530570983886719,
+          "min": 0.00034311512717977166
+        },
+        "SPT": {
+          "max": 0.8850536346435547,
+          "mean": 0.07372342795133591,
+          "min": 0.0003543265338521451
+        }
+      },
+      "runtime_seconds": 2.830920000007609,
+      "selected_feature_names": [
+        "std_in_degree",
+        "network_density",
+        "std_duration",
+        "CNC",
+        "std_out_degree",
+        "max_float",
+        "std_float",
+        "n_resources",
+        "skills_per_resource",
+        "avg_out_degree",
+        "network_complexity",
+        "OS",
+        "skill_coverage_balance",
+        "avg_float",
+        "avg_in_degree",
+        "activities_per_resource",
+        "float_distribution",
+        "total_duration",
+        "SS_alpha",
+        "resource_density",
+        "project_est_span",
+        "duration_cv",
+        "resource_flexibility",
+        "max_out_degree",
+        "RA_alpha"
+      ],
+      "selected_feature_ranking": [
+        {
+          "feature": "std_in_degree",
+          "importance": 0.07769503176894123
+        },
+        {
+          "feature": "network_density",
+          "importance": 0.0721675585281491
+        },
+        {
+          "feature": "std_duration",
+          "importance": 0.05104094945020605
+        },
+        {
+          "feature": "CNC",
+          "importance": 0.05082651864741995
+        },
+        {
+          "feature": "std_out_degree",
+          "importance": 0.04912230517692075
+        },
+        {
+          "feature": "max_float",
+          "importance": 0.0428027249665574
+        },
+        {
+          "feature": "std_float",
+          "importance": 0.03902246955383172
+        },
+        {
+          "feature": "n_resources",
+          "importance": 0.038612310239887954
+        },
+        {
+          "feature": "skills_per_resource",
+          "importance": 0.03838566945045752
+        },
+        {
+          "feature": "avg_out_degree",
+          "importance": 0.03751286252537421
+        },
+        {
+          "feature": "network_complexity",
+          "importance": 0.03723188554741311
+        },
+        {
+          "feature": "OS",
+          "importance": 0.037223638062709605
+        },
+        {
+          "feature": "skill_coverage_balance",
+          "importance": 0.03493026282340289
+        },
+        {
+          "feature": "avg_float",
+          "importance": 0.031568206257171404
+        },
+        {
+          "feature": "avg_in_degree",
+          "importance": 0.02913271669596711
+        },
+        {
+          "feature": "activities_per_resource",
+          "importance": 0.027526604560573032
+        },
+        {
+          "feature": "float_distribution",
+          "importance": 0.02733177577015535
+        },
+        {
+          "feature": "total_duration",
+          "importance": 0.025337619356381874
+        },
+        {
+          "feature": "SS_alpha",
+          "importance": 0.022428267162459856
+        },
+        {
+          "feature": "resource_density",
+          "importance": 0.020696085286629987
+        },
+        {
+          "feature": "project_est_span",
+          "importance": 0.018441192187053507
+        },
+        {
+          "feature": "duration_cv",
+          "importance": 0.015839588899805097
+        },
+        {
+          "feature": "resource_flexibility",
+          "importance": 0.013764492777927826
+        },
+        {
+          "feature": "max_out_degree",
+          "importance": 0.013452688261473628
+        },
+        {
+          "feature": "RA_alpha",
+          "importance": 0.013391045878621399
+        }
+      ],
+      "thresholds": {
+        "EST": 0.5,
+        "FCFS": 0.5,
+        "GRPW": 0.5,
+        "GRPW*": 0.5,
+        "LFT": 0.5,
+        "LPT": 0.5,
+        "LST": 0.5,
+        "MIS": 0.5,
+        "MNSLK": 0.5,
+        "MSLF": 0.5,
+        "SPT": 0.5
+      },
+      "true_subset_accuracy": 0.19230769230769232
+    }
+  },
+  "label_examples": [
+    {
+      "best_makespan": 159.0,
+      "instance": "MSLIB_Set1_1000",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ]
+    },
+    {
+      "best_makespan": 179.0,
+      "instance": "MSLIB_Set1_1001",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ]
+    },
+    {
+      "best_makespan": 176.0,
+      "instance": "MSLIB_Set1_1002",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ]
+    },
+    {
+      "best_makespan": 148.0,
+      "instance": "MSLIB_Set1_1003",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ]
+    },
+    {
+      "best_makespan": 176.0,
+      "instance": "MSLIB_Set1_1004",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ]
+    }
+  ],
+  "metadata": {
+    "anti_leakage_order": [
+      "split data",
+      "fit feature selection on training only",
+      "transform train/test",
+      "fit scaling on training only when PCA is used",
+      "fit PCA on training only",
+      "train binary relevance XGBoost",
+      "evaluate untouched test set"
+    ],
+    "dataset_dir": "outputs\\datasets\\strict_520_seed_42",
+    "details_dir": "outputs\\datasets\\strict_520_seed_42\\makespan_details",
+    "feature_names": [
+      "n_activities",
+      "n_resources",
+      "n_skills",
+      "activities_per_resource",
+      "skills_per_resource",
+      "resource_density",
+      "avg_duration",
+      "std_duration",
+      "min_duration",
+      "max_duration",
+      "total_duration",
+      "duration_range",
+      "duration_cv",
+      "CNC",
+      "network_density",
+      "OS",
+      "SP",
+      "avg_in_degree",
+      "max_in_degree",
+      "std_in_degree",
+      "avg_out_degree",
+      "max_out_degree",
+      "std_out_degree",
+      "network_complexity",
+      "start_nodes_ratio",
+      "end_nodes_ratio",
+      "SF",
+      "SF_alpha",
+      "avg_skills_per_activity",
+      "max_skills_per_activity",
+      "min_skills_per_activity",
+      "std_skills_per_activity",
+      "skill_demand_intensity",
+      "SS",
+      "SS_alpha",
+      "avg_skills_per_resource",
+      "max_skills_per_resource",
+      "min_skills_per_resource",
+      "resource_flexibility",
+      "RA",
+      "RA_alpha",
+      "avg_skill_coverage",
+      "min_skill_coverage",
+      "skill_coverage_balance",
+      "project_est_span",
+      "project_lst_span",
+      "project_duration_est",
+      "avg_float",
+      "std_float",
+      "max_float",
+      "critical_activities_ratio",
+      "float_distribution"
+    ],
+    "label_distribution": {
+      "EST": 238,
+      "FCFS": 48,
+      "GRPW": 157,
+      "GRPW*": 160,
+      "LFT": 60,
+      "LPT": 55,
+      "LST": 195,
+      "MIS": 38,
+      "MNSLK": 29,
+      "MSLF": 29,
+      "SPT": 31
+    },
+    "n_features": 52,
+    "n_instances": 520,
+    "seed": 42,
+    "split_test_instances": [
+      "MSLIB_Set1_1249",
+      "MSLIB_Set1_1085",
+      "MSLIB_Set1_1006",
+      "MSLIB_Set1_1151",
+      "MSLIB_Set1_1082",
+      "MSLIB_Set1_1463",
+      "MSLIB_Set1_1327",
+      "MSLIB_Set1_1206",
+      "MSLIB_Set1_1174",
+      "MSLIB_Set1_1435",
+      "MSLIB_Set1_1198",
+      "MSLIB_Set1_1163",
+      "MSLIB_Set1_1278",
+      "MSLIB_Set1_1459",
+      "MSLIB_Set1_100",
+      "MSLIB_Set1_1344",
+      "MSLIB_Set1_1335",
+      "MSLIB_Set1_1028",
+      "MSLIB_Set1_1446",
+      "MSLIB_Set1_1124",
+      "MSLIB_Set1_1140",
+      "MSLIB_Set1_1077",
+      "MSLIB_Set1_1106",
+      "MSLIB_Set1_1156",
+      "MSLIB_Set1_1292",
+      "MSLIB_Set1_129",
+      "MSLIB_Set1_1072",
+      "MSLIB_Set1_1408",
+      "MSLIB_Set1_1457",
+      "MSLIB_Set1_1229",
+      "MSLIB_Set1_1225",
+      "MSLIB_Set1_1307",
+      "MSLIB_Set1_1300",
+      "MSLIB_Set1_1009",
+      "MSLIB_Set1_1251",
+      "MSLIB_Set1_1062",
+      "MSLIB_Set1_1377",
+      "MSLIB_Set1_1184",
+      "MSLIB_Set1_1355",
+      "MSLIB_Set1_1276",
+      "MSLIB_Set1_1270",
+      "MSLIB_Set1_1313",
+      "MSLIB_Set1_1050",
+      "MSLIB_Set1_1465",
+      "MSLIB_Set1_1",
+      "MSLIB_Set1_1143",
+      "MSLIB_Set1_1200",
+      "MSLIB_Set1_1230",
+      "MSLIB_Set1_1139",
+      "MSLIB_Set1_115",
+      "MSLIB_Set1_1190",
+      "MSLIB_Set1_1261",
+      "MSLIB_Set1_106",
+      "MSLIB_Set1_1403",
+      "MSLIB_Set1_1315",
+      "MSLIB_Set1_1134",
+      "MSLIB_Set1_1402",
+      "MSLIB_Set1_1067",
+      "MSLIB_Set1_1002",
+      "MSLIB_Set1_1070",
+      "MSLIB_Set1_1361",
+      "MSLIB_Set1_1466",
+      "MSLIB_Set1_143",
+      "MSLIB_Set1_1269",
+      "MSLIB_Set1_1058",
+      "MSLIB_Set1_1436",
+      "MSLIB_Set1_1254",
+      "MSLIB_Set1_1064",
+      "MSLIB_Set1_1157",
+      "MSLIB_Set1_1030",
+      "MSLIB_Set1_1066",
+      "MSLIB_Set1_1071",
+      "MSLIB_Set1_1000",
+      "MSLIB_Set1_1010",
+      "MSLIB_Set1_1305",
+      "MSLIB_Set1_1020",
+      "MSLIB_Set1_1431",
+      "MSLIB_Set1_1442",
+      "MSLIB_Set1_1095",
+      "MSLIB_Set1_1075",
+      "MSLIB_Set1_1168",
+      "MSLIB_Set1_1127",
+      "MSLIB_Set1_1017",
+      "MSLIB_Set1_1321",
+      "MSLIB_Set1_111",
+      "MSLIB_Set1_1112",
+      "MSLIB_Set1_1092",
+      "MSLIB_Set1_1036",
+      "MSLIB_Set1_1424",
+      "MSLIB_Set1_1042",
+      "MSLIB_Set1_1284",
+      "MSLIB_Set1_1404",
+      "MSLIB_Set1_132",
+      "MSLIB_Set1_1160",
+      "MSLIB_Set1_1259",
+      "MSLIB_Set1_1312",
+      "MSLIB_Set1_1119",
+      "MSLIB_Set1_1391",
+      "MSLIB_Set1_1411",
+      "MSLIB_Set1_1063",
+      "MSLIB_Set1_1322",
+      "MSLIB_Set1_1382",
+      "MSLIB_Set1_1301",
+      "MSLIB_Set1_1205",
+      "MSLIB_Set1_1392",
+      "MSLIB_Set1_1394",
+      "MSLIB_Set1_1189",
+      "MSLIB_Set1_12",
+      "MSLIB_Set1_119",
+      "MSLIB_Set1_1453",
+      "MSLIB_Set1_1293",
+      "MSLIB_Set1_1167",
+      "MSLIB_Set1_1449",
+      "MSLIB_Set1_1320",
+      "MSLIB_Set1_128",
+      "MSLIB_Set1_1177",
+      "MSLIB_Set1_1302",
+      "MSLIB_Set1_1444",
+      "MSLIB_Set1_1406",
+      "MSLIB_Set1_1458",
+      "MSLIB_Set1_1079",
+      "MSLIB_Set1_138",
+      "MSLIB_Set1_1069",
+      "MSLIB_Set1_1412",
+      "MSLIB_Set1_1014",
+      "MSLIB_Set1_1380",
+      "MSLIB_Set1_1165",
+      "MSLIB_Set1_1427",
+      "MSLIB_Set1_1018",
+      "MSLIB_Set1_1359",
+      "MSLIB_Set1_1051",
+      "MSLIB_Set1_1451",
+      "MSLIB_Set1_1309",
+      "MSLIB_Set1_1398",
+      "MSLIB_Set1_1365",
+      "MSLIB_Set1_1023",
+      "MSLIB_Set1_1236",
+      "MSLIB_Set1_1039",
+      "MSLIB_Set1_145",
+      "MSLIB_Set1_1245",
+      "MSLIB_Set1_118",
+      "MSLIB_Set1_125",
+      "MSLIB_Set1_1114",
+      "MSLIB_Set1_1374",
+      "MSLIB_Set1_1029",
+      "MSLIB_Set1_1102",
+      "MSLIB_Set1_1325",
+      "MSLIB_Set1_1262",
+      "MSLIB_Set1_113",
+      "MSLIB_Set1_1052",
+      "MSLIB_Set1_1191",
+      "MSLIB_Set1_1022",
+      "MSLIB_Set1_1016",
+      "MSLIB_Set1_1221",
+      "MSLIB_Set1_1060",
+      "MSLIB_Set1_1207"
+    ],
+    "split_train_instances": [
+      "MSLIB_Set1_1203",
+      "MSLIB_Set1_1086",
+      "MSLIB_Set1_1417",
+      "MSLIB_Set1_1257",
+      "MSLIB_Set1_1021",
+      "MSLIB_Set1_1220",
+      "MSLIB_Set1_1381",
+      "MSLIB_Set1_1339",
+      "MSLIB_Set1_1005",
+      "MSLIB_Set1_1105",
+      "MSLIB_Set1_1041",
+      "MSLIB_Set1_1368",
+      "MSLIB_Set1_1015",
+      "MSLIB_Set1_1437",
+      "MSLIB_Set1_1334",
+      "MSLIB_Set1_1003",
+      "MSLIB_Set1_1248",
+      "MSLIB_Set1_1385",
+      "MSLIB_Set1_1055",
+      "MSLIB_Set1_10",
+      "MSLIB_Set1_1298",
+      "MSLIB_Set1_1246",
+      "MSLIB_Set1_1027",
+      "MSLIB_Set1_1253",
+      "MSLIB_Set1_1371",
+      "MSLIB_Set1_1024",
+      "MSLIB_Set1_1007",
+      "MSLIB_Set1_1164",
+      "MSLIB_Set1_1426",
+      "MSLIB_Set1_1099",
+      "MSLIB_Set1_1034",
+      "MSLIB_Set1_1142",
+      "MSLIB_Set1_1440",
+      "MSLIB_Set1_1107",
+      "MSLIB_Set1_1103",
+      "MSLIB_Set1_1384",
+      "MSLIB_Set1_1159",
+      "MSLIB_Set1_1185",
+      "MSLIB_Set1_1333",
+      "MSLIB_Set1_1130",
+      "MSLIB_Set1_1176",
+      "MSLIB_Set1_1346",
+      "MSLIB_Set1_1357",
+      "MSLIB_Set1_133",
+      "MSLIB_Set1_1439",
+      "MSLIB_Set1_1215",
+      "MSLIB_Set1_1419",
+      "MSLIB_Set1_1128",
+      "MSLIB_Set1_1367",
+      "MSLIB_Set1_1061",
+      "MSLIB_Set1_1209",
+      "MSLIB_Set1_1152",
+      "MSLIB_Set1_1170",
+      "MSLIB_Set1_1214",
+      "MSLIB_Set1_1352",
+      "MSLIB_Set1_1281",
+      "MSLIB_Set1_1175",
+      "MSLIB_Set1_1074",
+      "MSLIB_Set1_109",
+      "MSLIB_Set1_1237",
+      "MSLIB_Set1_1131",
+      "MSLIB_Set1_1084",
+      "MSLIB_Set1_1138",
+      "MSLIB_Set1_1318",
+      "MSLIB_Set1_1370",
+      "MSLIB_Set1_1250",
+      "MSLIB_Set1_1076",
+      "MSLIB_Set1_1094",
+      "MSLIB_Set1_114",
+      "MSLIB_Set1_1148",
+      "MSLIB_Set1_1180",
+      "MSLIB_Set1_1226",
+      "MSLIB_Set1_1068",
+      "MSLIB_Set1_1422",
+      "MSLIB_Set1_1211",
+      "MSLIB_Set1_144",
+      "MSLIB_Set1_1108",
+      "MSLIB_Set1_1263",
+      "MSLIB_Set1_1390",
+      "MSLIB_Set1_1410",
+      "MSLIB_Set1_1331",
+      "MSLIB_Set1_1376",
+      "MSLIB_Set1_1223",
+      "MSLIB_Set1_123",
+      "MSLIB_Set1_1242",
+      "MSLIB_Set1_1282",
+      "MSLIB_Set1_135",
+      "MSLIB_Set1_1460",
+      "MSLIB_Set1_1033",
+      "MSLIB_Set1_1178",
+      "MSLIB_Set1_1126",
+      "MSLIB_Set1_1350",
+      "MSLIB_Set1_1396",
+      "MSLIB_Set1_1272",
+      "MSLIB_Set1_1378",
+      "MSLIB_Set1_1054",
+      "MSLIB_Set1_1423",
+      "MSLIB_Set1_1224",
+      "MSLIB_Set1_1100",
+      "MSLIB_Set1_1081",
+      "MSLIB_Set1_1416",
+      "MSLIB_Set1_1240",
+      "MSLIB_Set1_1338",
+      "MSLIB_Set1_1136",
+      "MSLIB_Set1_1358",
+      "MSLIB_Set1_1035",
+      "MSLIB_Set1_1294",
+      "MSLIB_Set1_117",
+      "MSLIB_Set1_1273",
+      "MSLIB_Set1_1132",
+      "MSLIB_Set1_1369",
+      "MSLIB_Set1_1133",
+      "MSLIB_Set1_1287",
+      "MSLIB_Set1_1268",
+      "MSLIB_Set1_1111",
+      "MSLIB_Set1_1345",
+      "MSLIB_Set1_1088",
+      "MSLIB_Set1_112",
+      "MSLIB_Set1_1216",
+      "MSLIB_Set1_1290",
+      "MSLIB_Set1_1089",
+      "MSLIB_Set1_1425",
+      "MSLIB_Set1_1110",
+      "MSLIB_Set1_1166",
+      "MSLIB_Set1_1183",
+      "MSLIB_Set1_1222",
+      "MSLIB_Set1_1286",
+      "MSLIB_Set1_1452",
+      "MSLIB_Set1_1329",
+      "MSLIB_Set1_1280",
+      "MSLIB_Set1_1372",
+      "MSLIB_Set1_1448",
+      "MSLIB_Set1_1113",
+      "MSLIB_Set1_1441",
+      "MSLIB_Set1_1201",
+      "MSLIB_Set1_14",
+      "MSLIB_Set1_1199",
+      "MSLIB_Set1_1117",
+      "MSLIB_Set1_1395",
+      "MSLIB_Set1_126",
+      "MSLIB_Set1_1407",
+      "MSLIB_Set1_1354",
+      "MSLIB_Set1_1363",
+      "MSLIB_Set1_1332",
+      "MSLIB_Set1_1275",
+      "MSLIB_Set1_1266",
+      "MSLIB_Set1_1343",
+      "MSLIB_Set1_131",
+      "MSLIB_Set1_1101",
+      "MSLIB_Set1_1162",
+      "MSLIB_Set1_1288",
+      "MSLIB_Set1_1383",
+      "MSLIB_Set1_1308",
+      "MSLIB_Set1_1455",
+      "MSLIB_Set1_1337",
+      "MSLIB_Set1_1210",
+      "MSLIB_Set1_1462",
+      "MSLIB_Set1_1291",
+      "MSLIB_Set1_1149",
+      "MSLIB_Set1_1123",
+      "MSLIB_Set1_1179",
+      "MSLIB_Set1_1233",
+      "MSLIB_Set1_120",
+      "MSLIB_Set1_1104",
+      "MSLIB_Set1_1109",
+      "MSLIB_Set1_1326",
+      "MSLIB_Set1_1202",
+      "MSLIB_Set1_1399",
+      "MSLIB_Set1_1314",
+      "MSLIB_Set1_1115",
+      "MSLIB_Set1_1258",
+      "MSLIB_Set1_1387",
+      "MSLIB_Set1_1098",
+      "MSLIB_Set1_1347",
+      "MSLIB_Set1_1303",
+      "MSLIB_Set1_1120",
+      "MSLIB_Set1_1340",
+      "MSLIB_Set1_1040",
+      "MSLIB_Set1_1434",
+      "MSLIB_Set1_105",
+      "MSLIB_Set1_1256",
+      "MSLIB_Set1_1078",
+      "MSLIB_Set1_1219",
+      "MSLIB_Set1_1169",
+      "MSLIB_Set1_1360",
+      "MSLIB_Set1_1144",
+      "MSLIB_Set1_1011",
+      "MSLIB_Set1_1032",
+      "MSLIB_Set1_1026",
+      "MSLIB_Set1_1154",
+      "MSLIB_Set1_1129",
+      "MSLIB_Set1_1375",
+      "MSLIB_Set1_1319",
+      "MSLIB_Set1_11",
+      "MSLIB_Set1_1087",
+      "MSLIB_Set1_1047",
+      "MSLIB_Set1_1217",
+      "MSLIB_Set1_1349",
+      "MSLIB_Set1_1317",
+      "MSLIB_Set1_1356",
+      "MSLIB_Set1_1161",
+      "MSLIB_Set1_1038",
+      "MSLIB_Set1_140",
+      "MSLIB_Set1_1364",
+      "MSLIB_Set1_1187",
+      "MSLIB_Set1_1255",
+      "MSLIB_Set1_1323",
+      "MSLIB_Set1_122",
+      "MSLIB_Set1_1388",
+      "MSLIB_Set1_1004",
+      "MSLIB_Set1_1231",
+      "MSLIB_Set1_1421",
+      "MSLIB_Set1_1091",
+      "MSLIB_Set1_1204",
+      "MSLIB_Set1_1400",
+      "MSLIB_Set1_1193",
+      "MSLIB_Set1_1397",
+      "MSLIB_Set1_1155",
+      "MSLIB_Set1_108",
+      "MSLIB_Set1_1264",
+      "MSLIB_Set1_1195",
+      "MSLIB_Set1_1056",
+      "MSLIB_Set1_1043",
+      "MSLIB_Set1_102",
+      "MSLIB_Set1_1241",
+      "MSLIB_Set1_1296",
+      "MSLIB_Set1_1181",
+      "MSLIB_Set1_141",
+      "MSLIB_Set1_1025",
+      "MSLIB_Set1_1366",
+      "MSLIB_Set1_1208",
+      "MSLIB_Set1_1235",
+      "MSLIB_Set1_1341",
+      "MSLIB_Set1_1260",
+      "MSLIB_Set1_1147",
+      "MSLIB_Set1_1353",
+      "MSLIB_Set1_139",
+      "MSLIB_Set1_1125",
+      "MSLIB_Set1_1057",
+      "MSLIB_Set1_1122",
+      "MSLIB_Set1_1116",
+      "MSLIB_Set1_1450",
+      "MSLIB_Set1_1008",
+      "MSLIB_Set1_1295",
+      "MSLIB_Set1_1438",
+      "MSLIB_Set1_1059",
+      "MSLIB_Set1_1271",
+      "MSLIB_Set1_1013",
+      "MSLIB_Set1_1141",
+      "MSLIB_Set1_1037",
+      "MSLIB_Set1_1342",
+      "MSLIB_Set1_1432",
+      "MSLIB_Set1_137",
+      "MSLIB_Set1_1196",
+      "MSLIB_Set1_136",
+      "MSLIB_Set1_1252",
+      "MSLIB_Set1_1409",
+      "MSLIB_Set1_1405",
+      "MSLIB_Set1_1304",
+      "MSLIB_Set1_1213",
+      "MSLIB_Set1_1188",
+      "MSLIB_Set1_1192",
+      "MSLIB_Set1_1267",
+      "MSLIB_Set1_142",
+      "MSLIB_Set1_1227",
+      "MSLIB_Set1_1461",
+      "MSLIB_Set1_1430",
+      "MSLIB_Set1_1274",
+      "MSLIB_Set1_1316",
+      "MSLIB_Set1_1243",
+      "MSLIB_Set1_1182",
+      "MSLIB_Set1_1146",
+      "MSLIB_Set1_103",
+      "MSLIB_Set1_1197",
+      "MSLIB_Set1_1362",
+      "MSLIB_Set1_1172",
+      "MSLIB_Set1_127",
+      "MSLIB_Set1_1234",
+      "MSLIB_Set1_1096",
+      "MSLIB_Set1_1049",
+      "MSLIB_Set1_1351",
+      "MSLIB_Set1_1001",
+      "MSLIB_Set1_1415",
+      "MSLIB_Set1_1456",
+      "MSLIB_Set1_1045",
+      "MSLIB_Set1_1379",
+      "MSLIB_Set1_1073",
+      "MSLIB_Set1_1186",
+      "MSLIB_Set1_1031",
+      "MSLIB_Set1_1389",
+      "MSLIB_Set1_1238",
+      "MSLIB_Set1_1386",
+      "MSLIB_Set1_1445",
+      "MSLIB_Set1_1330",
+      "MSLIB_Set1_1083",
+      "MSLIB_Set1_1306",
+      "MSLIB_Set1_1447",
+      "MSLIB_Set1_1048",
+      "MSLIB_Set1_1311",
+      "MSLIB_Set1_1239",
+      "MSLIB_Set1_1218",
+      "MSLIB_Set1_1012",
+      "MSLIB_Set1_1285",
+      "MSLIB_Set1_1080",
+      "MSLIB_Set1_134",
+      "MSLIB_Set1_1247",
+      "MSLIB_Set1_1150",
+      "MSLIB_Set1_1297",
+      "MSLIB_Set1_1464",
+      "MSLIB_Set1_1121",
+      "MSLIB_Set1_1277",
+      "MSLIB_Set1_1454",
+      "MSLIB_Set1_1289",
+      "MSLIB_Set1_121",
+      "MSLIB_Set1_104",
+      "MSLIB_Set1_1328",
+      "MSLIB_Set1_1046",
+      "MSLIB_Set1_1433",
+      "MSLIB_Set1_1158",
+      "MSLIB_Set1_1401",
+      "MSLIB_Set1_1171",
+      "MSLIB_Set1_146",
+      "MSLIB_Set1_1418",
+      "MSLIB_Set1_116",
+      "MSLIB_Set1_1429",
+      "MSLIB_Set1_1153",
+      "MSLIB_Set1_1053",
+      "MSLIB_Set1_1428",
+      "MSLIB_Set1_1044",
+      "MSLIB_Set1_1310",
+      "MSLIB_Set1_1212",
+      "MSLIB_Set1_1228",
+      "MSLIB_Set1_101",
+      "MSLIB_Set1_1283",
+      "MSLIB_Set1_1414",
+      "MSLIB_Set1_1145",
+      "MSLIB_Set1_124",
+      "MSLIB_Set1_13",
+      "MSLIB_Set1_1173",
+      "MSLIB_Set1_1348",
+      "MSLIB_Set1_1265",
+      "MSLIB_Set1_1373",
+      "MSLIB_Set1_1443",
+      "MSLIB_Set1_130",
+      "MSLIB_Set1_1232",
+      "MSLIB_Set1_1279",
+      "MSLIB_Set1_1135",
+      "MSLIB_Set1_1118",
+      "MSLIB_Set1_1137",
+      "MSLIB_Set1_1324",
+      "MSLIB_Set1_1090",
+      "MSLIB_Set1_1336",
+      "MSLIB_Set1_107",
+      "MSLIB_Set1_1413",
+      "MSLIB_Set1_1299",
+      "MSLIB_Set1_1194",
+      "MSLIB_Set1_1420",
+      "MSLIB_Set1_110",
+      "MSLIB_Set1_1019",
+      "MSLIB_Set1_1065",
+      "MSLIB_Set1_1097",
+      "MSLIB_Set1_1244",
+      "MSLIB_Set1_1393",
+      "MSLIB_Set1_1093"
+    ],
+    "test_label_distribution": {
+      "EST": 72,
+      "FCFS": 15,
+      "GRPW": 56,
+      "GRPW*": 55,
+      "LFT": 25,
+      "LPT": 17,
+      "LST": 63,
+      "MIS": 13,
+      "MNSLK": 12,
+      "MSLF": 12,
+      "SPT": 15
+    },
+    "test_size": 156,
+    "tolerance_percent": 1.0,
+    "train_label_distribution": {
+      "EST": 166,
+      "FCFS": 33,
+      "GRPW": 101,
+      "GRPW*": 105,
+      "LFT": 35,
+      "LPT": 38,
+      "LST": 132,
+      "MIS": 25,
+      "MNSLK": 17,
+      "MSLF": 17,
+      "SPT": 16
+    },
+    "train_size": 364,
+    "xgboost_version": "3.3.0"
+  },
+  "selected_model": "A"
+}

@@ -5,6 +5,8 @@ import argparse
 import json
 import os
 import random
+import statistics
+import time
 from typing import Any, Dict, Optional, Tuple
 
 from msrcpsp_final import MSRCPSPParser, MSRCPSPScheduler
@@ -46,6 +48,11 @@ def _write_quality_report(
         handle.write(f"- Excluded: {report['excluded_instances']}\n\n")
         handle.write(f"- Seed: {report['execution']['seed']}\n")
         handle.write(f"- Command: `{report['execution']['command']}`\n\n")
+        handle.write(f"- Runtime seconds: {report['execution']['runtime_seconds']}\n\n")
+        handle.write("## Selected Instance IDs\n\n")
+        for instance_id in report["selected_instance_ids"]:
+            handle.write(f"- {instance_id}\n")
+        handle.write("\n")
         handle.write("## Status Counts\n\n")
         for status in QUALITY_STATUSES:
             handle.write(f"- {status}: {report['status_counts'][status]}\n")
@@ -56,6 +63,14 @@ def _write_quality_report(
                 f"- {rule}: valid={report['valid_schedules_by_rule'][rule]}, "
                 f"scheduler={counts['SCHEDULER_FAILURE']}, "
                 f"validation={counts['INVALID_SCHEDULE_VALIDATION']}\n"
+            )
+        handle.write("\n## Makespan Summary By Rule\n\n")
+        for rule in ALGORITHMS:
+            summary = report["makespan_summary_by_rule"][rule]
+            handle.write(
+                f"- {rule}: count={summary['count']}, min={summary['min']}, "
+                f"max={summary['max']}, mean={summary['mean']}, "
+                f"median={summary['median']}\n"
             )
         handle.write("\n## Exclusion Examples\n\n")
         if not report["exclusion_examples"]:
@@ -70,11 +85,11 @@ def _write_quality_report(
                     f"  - task {task['task_id']}: {task['reason']}; "
                     f"eligible={task['eligible_resources_per_slot']}\n"
                 )
-        example = report["examples"]["feasible_strict_schedule"]
-        handle.write("\n## Validated Schedule Example\n\n")
-        if example is None:
+        handle.write("\n## Validated Schedule Examples\n\n")
+        valid_examples = report["examples"]["feasible_strict_schedules"]
+        if not valid_examples:
             handle.write("- None.\n")
-        else:
+        for example in valid_examples:
             handle.write(
                 f"- Instance: {example['instance']}\n"
                 f"- Rule: {example['rule']}\n"
@@ -96,6 +111,7 @@ def calculate_makespans_for_instances(
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Generate labels only for statically feasible, strictly valid instances."""
 
+    started_at = time.perf_counter()
     if not strict:
         raise ValueError(
             "Relaxed scheduling is diagnostic-only and cannot generate ML labels."
@@ -114,10 +130,14 @@ def calculate_makespans_for_instances(
     selected_files = (
         instance_files[:max_instances] if max_instances is not None else instance_files
     )
+    selected_instance_ids = [
+        os.path.splitext(filename)[0] for filename in selected_files
+    ]
 
     report = {
         "total_instances_found": total_found,
         "sample_size": len(selected_files),
+        "selected_instance_ids": selected_instance_ids,
         "total_instances_processed": 0,
         "valid_instances": 0,
         "excluded_instances": 0,
@@ -131,9 +151,14 @@ def calculate_makespans_for_instances(
         },
         "instance_outcomes": [],
         "valid_schedules_by_rule": {rule: 0 for rule in ALGORITHMS},
+        "makespans_by_rule": {rule: [] for rule in ALGORITHMS},
+        "makespan_summary_by_rule": {
+            rule: {"count": 0, "min": None, "max": None, "mean": None, "median": None}
+            for rule in ALGORITHMS
+        },
         "execution": {"command": execution_command, "seed": seed},
         "examples": {
-            "feasible_strict_schedule": None,
+            "feasible_strict_schedules": [],
             "rejected_infeasible_task": None,
         },
     }
@@ -240,13 +265,16 @@ def calculate_makespans_for_instances(
                     "makespan": float(scheduling.makespan),
                 }
                 report["valid_schedules_by_rule"][rule] += 1
-                if report["examples"]["feasible_strict_schedule"] is None:
-                    report["examples"]["feasible_strict_schedule"] = {
-                        "instance": instance_name,
-                        "rule": rule,
-                        "makespan": scheduling.makespan,
-                        "schedule": scheduling.schedule,
-                    }
+                report["makespans_by_rule"][rule].append(float(scheduling.makespan))
+                if len(report["examples"]["feasible_strict_schedules"]) < 5:
+                    report["examples"]["feasible_strict_schedules"].append(
+                        {
+                            "instance": instance_name,
+                            "rule": rule,
+                            "makespan": scheduling.makespan,
+                            "schedule": scheduling.schedule,
+                        }
+                    )
 
             missing_rules = sorted(set(ALGORITHMS) - set(instance_results["results"]))
             if scheduler_failures:
@@ -303,6 +331,16 @@ def calculate_makespans_for_instances(
         for outcome in report["instance_outcomes"]
         if outcome["status"] != "VALID_INSTANCE"
     ][:5]
+    for rule, values in report["makespans_by_rule"].items():
+        if values:
+            report["makespan_summary_by_rule"][rule] = {
+                "count": len(values),
+                "min": min(values),
+                "max": max(values),
+                "mean": statistics.fmean(values),
+                "median": statistics.median(values),
+            }
+    report["execution"]["runtime_seconds"] = round(time.perf_counter() - started_at, 6)
     _write_quality_report(report, report_dir, report_basename)
     return all_results, summary
 
