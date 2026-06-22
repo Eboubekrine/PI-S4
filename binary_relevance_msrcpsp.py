@@ -666,13 +666,19 @@ class MSRCPSPDatasetBuilder:
         
         all_results = []
         
-        for filename in os.listdir(makespan_details_dir):
+        from src.validation.dataset_results import validate_training_result
+
+        for filename in sorted(os.listdir(makespan_details_dir)):
             if filename.endswith('_makespans.json'):
                 filepath = os.path.join(makespan_details_dir, filename)
                 
                 with open(filepath, 'r', encoding='utf-8') as f:
                     data = json.load(f)
                 
+                is_valid, _ = validate_training_result(data, self.algorithms)
+                if not is_valid:
+                    continue
+
                 instance_name = data['instance']
                 results = data['results']
                 

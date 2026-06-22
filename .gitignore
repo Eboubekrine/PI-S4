@@ -1,0 +1,9 @@
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+
+# Disposable local verification outputs
+outputs/verification/
+outputs/reports/diag_script.py
+outputs/reports/strict_generation_diagnostic.json
+outputs/reports/strict_generation_diagnostic.md

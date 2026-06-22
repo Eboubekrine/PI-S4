@@ -139,3 +139,23 @@ Transforme un solveur classique en système intelligent qui :
 
 ---
 **Projet universitaire 2025 - Zeini-23025**
+
+## Strict scientific dataset generation
+
+Strict generation interprets skill-level rows as flattened worker-slot
+requirements, checks exact per-task staffing feasibility before scheduling,
+and validates every complete schedule before writing a label. Quality reports
+separate invalid input, static infeasibility, scheduler failure, validation
+failure, missing priority-rule results, and valid instances. Relaxed scheduling
+is diagnostic-only and cannot generate training data.
+
+For a deterministic verification sample without overwriting main results:
+
+```bash
+python makespan_calculator.py --strict --limit 20 \
+  --results-dir outputs/verification/sample20_results \
+  --report-dir outputs/verification/sample20_reports
+```
+
+See `docs/SKILL_LEVEL_SLOT_MAPPING_FIX.md` for the exact cumulative-offset
+mapping and its evidence limits.
