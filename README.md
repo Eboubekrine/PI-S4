@@ -159,3 +159,59 @@ python makespan_calculator.py --strict --limit 20 \
 
 See `docs/SKILL_LEVEL_SLOT_MAPPING_FIX.md` for the exact cumulative-offset
 mapping and its evidence limits.
+
+## Demo terminale locale
+
+La demo terminale est une interface interactive en francais pour PowerShell ou
+Invite de commandes. Elle reutilise le pipeline strict existant: verification
+de faisabilite statique, extraction des 52 caracteristiques, chargement du
+modele strict sauvegarde, prediction Top-1/Top-3/Top-5, ordonnancement en mode
+strict et validation stricte des plannings.
+
+Elle ne necessite pas Streamlit, n'ouvre pas de navigateur, ne regenere pas le
+dataset, ne reentraine aucun modele et n'utilise jamais l'ordonnancement
+relache.
+
+Installer les dependances:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Lancer l'interface:
+
+```powershell
+python terminal_app.py
+```
+
+L'interface propose le menu suivant:
+
+```text
+1. Choisir une instance .msrcp
+2. Verifier la faisabilite stricte
+3. Afficher les caracteristiques du projet
+4. Predire les regles recommandees
+5. Executer Top-1
+6. Executer Top-3
+7. Executer Top-5
+8. Afficher les informations du modele
+0. Quitter
+```
+
+Le modele strict selectionne doit exister localement ici:
+
+```text
+outputs/models/strict_520_seed_42/a_binary_relevance_xgboost.joblib
+```
+
+Si l'artefact est absent, l'interface affiche une erreur claire au lieu de
+lancer une prediction. Une instance de test pratique est disponible par defaut:
+
+```text
+Instances/MSLIB_Set1_1.msrcp
+```
+
+Informations scientifiques affichees par l'interface: mode strict active,
+seed d'entrainement `42`, dataset modele de `520` instances strictes valides,
+tolerance `1%`, et avertissement visible sur l'ambiguite semantique MSLF /
+MNSLK.
