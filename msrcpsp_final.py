@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 """
-MSRCPSP Solver - Version fonctionnelle corrigée
+MSRCPSP Solver - Version scientifiquement corrigée
+Utilise le parser canonique de worker-slot pour skill_level_requirements.
 """
 
 import os
+import sys
 import json
 import csv
 import time
 from dataclasses import dataclass
 from typing import List, Dict, Tuple, Optional
 from collections import defaultdict
+
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+from src.worker_slot_parser import (
+    SlotAssignmentResult,
+    WorkerSlotParseError,
+    expand_required_worker_slots,
+    find_distinct_resource_assignment,
+)
 
 
 @dataclass
@@ -47,6 +57,32 @@ class ProjectInstance:
     level_deadline: int
     activities: List[Activity]
     resources: List[Resource]
+
+
+@dataclass
+class SchedulingResult:
+    """Structured result that remains compatible with two-value unpacking."""
+
+    success: bool
+    makespan: float
+    schedule: List[Tuple]
+    failure_code: Optional[str] = None
+    task_id: Optional[int] = None
+    details: Optional[Dict] = None
+
+    def __iter__(self):
+        yield self.makespan
+        yield self.schedule
+
+    def to_dict(self) -> Dict:
+        return {
+            "success": self.success,
+            "makespan": self.makespan if self.success else None,
+            "schedule": self.schedule,
+            "failure_code": self.failure_code,
+            "task_id": self.task_id,
+            "details": self.details or {},
+        }
 
 
 class MSRCPSPParser:
@@ -233,199 +269,186 @@ class MSRCPSPScheduler:
             activity.latest_start = activity.latest_finish - activity.duration
             activity.slack = activity.latest_start - activity.earliest_start
     
-    def find_available_resources_with_relaxation(self, activity: Activity, start_time: int, 
-                                               resource_schedule: Dict[int, List[Tuple[int, int]]], 
-                                               relaxation_level: int = 0) -> Tuple[bool, List[int]]:
-        """
-        Trouver les ressources disponibles avec relaxation progressive
-        relaxation_level: 0=strict, 1=niveau-1, 2=ignorer niveaux, 3=multi-usage
-        """
-        end_time = start_time + activity.duration
-        
-        # Activités dummy
-        if activity.duration == 0 or sum(activity.skill_requirements) == 0:
-            return True, []
-        
-        # Collecter toutes les ressources disponibles temporellement
-        available_resources = []
-        for resource in self.instance.resources:
-            is_available = True
-            for scheduled_start, scheduled_end in resource_schedule.get(resource.id, []):
-                if not (end_time <= scheduled_start or start_time >= scheduled_end):
-                    is_available = False
-                    break
-            
-            if is_available:
-                available_resources.append(resource)
-        
-        # Assignation des ressources avec relaxation
-        assigned_resources = []
-        
-        for skill_idx, required_count in enumerate(activity.skill_requirements):
-            if required_count == 0:
-                continue
-            
-            suitable_resources = []
-            
-            for resource in available_resources:
-                if resource.id in assigned_resources:
-                    continue
-                
-                # Vérifier compétence
-                has_skill = (skill_idx < len(resource.skills) and 
-                           resource.skills[skill_idx] > 0)
-                
-                if not has_skill:
-                    continue
-                
-                # Vérifier niveau avec relaxation
-                level_ok = True
-                if (len(activity.skill_level_requirements) > skill_idx and 
-                    skill_idx < len(resource.skill_levels)):
-                    required_level = activity.skill_level_requirements[skill_idx]
-                    resource_level = resource.skill_levels[skill_idx]
-                    
-                    if relaxation_level == 0:  # Strict
-                        level_ok = resource_level >= required_level
-                    elif relaxation_level == 1:  # Niveau -1
-                        level_ok = resource_level >= max(1, required_level - 1)
-                    elif relaxation_level >= 2:  # Ignorer niveaux
-                        level_ok = True
-                
-                if level_ok:
-                    suitable_resources.append(resource)
-            
-            # Gestion multi-usage pour relaxation_level >= 3
-            if (relaxation_level >= 3 and 
-                len(suitable_resources) < required_count):
-                # Permettre qu'une ressource polyvalente compte pour plusieurs compétences
-                for resource in available_resources:
-                    if resource.id in assigned_resources:
-                        continue
-                    
-                    # Compter combien de compétences cette ressource peut satisfaire
-                    skills_covered = 0
-                    for i, req in enumerate(activity.skill_requirements):
-                        if (req > 0 and i < len(resource.skills) and 
-                            resource.skills[i] > 0):
-                            skills_covered += 1
-                    
-                    if skills_covered >= 2:  # Ressource polyvalente
-                        suitable_resources.append(resource)
-                        if len(suitable_resources) >= required_count:
-                            break
-            
-            # Vérifier si on a assez de ressources
-            if len(suitable_resources) < required_count:
-                return False, []
-            
-            # Assigner les ressources
-            for i in range(min(required_count, len(suitable_resources))):
-                assigned_resources.append(suitable_resources[i].id)
-        
-        return True, assigned_resources
+    def find_available_resources_strict(
+        self,
+        activity: Activity,
+        start_time: int,
+        resource_schedule: Dict[int, List[Tuple[int, int]]],
+    ) -> SlotAssignmentResult:
+        """Find an exact distinct-resource matching for one time interval."""
 
-    def schedule_with_priority_improved(self, priority_name: str, strict: bool = True) -> Tuple[int, List]:
-        """Ordonnancement avec relaxation progressive pour éviter les deadlocks (ou strict pour l'approche scientifique)"""
+        end_time = start_time + activity.duration
+        slots = expand_required_worker_slots(activity)
+        available_ids = []
+        for resource in self.instance.resources:
+            overlaps = any(
+                not (end_time <= scheduled_start or start_time >= scheduled_end)
+                for scheduled_start, scheduled_end in resource_schedule.get(resource.id, [])
+            )
+            if not overlaps:
+                available_ids.append(resource.id)
+        return find_distinct_resource_assignment(
+            slots, self.instance.resources, available_ids
+        )
+
+    # Keep the old name as a thin wrapper for backward compatibility
+    def find_available_resources_with_relaxation(self, activity: Activity, start_time: int,
+                                                 resource_schedule: Dict[int, List[Tuple[int, int]]],
+                                                 relaxation_level: int = 0) -> SlotAssignmentResult:
+        """Diagnostic compatibility wrapper; constraints are never relaxed."""
+        return self.find_available_resources_strict(activity, start_time, resource_schedule)
+
+    def schedule_with_priority_improved(
+        self, priority_name: str, strict: bool = True
+    ) -> SchedulingResult:
+        """
+        Strict serial schedule generation using canonical worker-slot resource assignment.
         
-        relaxation_levels = [0] if strict else [0, 1, 2, 3]
-        for relaxation_level in relaxation_levels:  # 0=strict, 1=niveau-1, 2=ignorer niveaux, 3=multi-usage
-            current_time = 0
-            completed_activities = set()
-            resource_schedule = defaultdict(list)
-            schedule = []
-            max_iterations = 10000
-            iterations = 0
-            stagnation_count = 0
-            
-            while (len(completed_activities) < len(self.instance.activities) and 
-                   iterations < max_iterations):
-                iterations += 1
-                scheduled_any = False
-                
-                # Trouver les activités prêtes
-                ready_activities = []
-                for activity in self.instance.activities:
-                    if activity.id in completed_activities:
-                        continue
-                    
-                    all_preds_done = all(p in completed_activities 
-                                       for p in activity.predecessors)
-                    if all_preds_done:
-                        ready_activities.append(activity)
-                
-                # Appliquer la règle de priorité
-                if priority_name == "EST":
-                    ready_activities.sort(key=lambda a: (a.earliest_start, a.id))
-                elif priority_name == "LFT":
-                    ready_activities.sort(key=lambda a: (a.latest_finish, a.id))
-                elif priority_name == "MSLF" or priority_name == "MNSLK":
-                    ready_activities.sort(key=lambda a: (a.slack, a.id))
-                elif priority_name == "SPT":
-                    ready_activities.sort(key=lambda a: (a.duration, a.id))
-                elif priority_name == "LPT":
-                    ready_activities.sort(key=lambda a: (-a.duration, a.id))
-                elif priority_name == "FCFS":
-                    ready_activities.sort(key=lambda a: a.id)
-                elif priority_name == "LST":
-                    ready_activities.sort(key=lambda a: (a.latest_start, a.id))
-                elif priority_name == "GRPW":
-                    ready_activities.sort(key=lambda a: (-a.grpw, a.id))
-                elif priority_name == "GRPW*":
-                    ready_activities.sort(key=lambda a: (-a.grpw_star, a.id))
-                elif priority_name == "MIS":
-                    ready_activities.sort(key=lambda a: (-a.mis, a.id))
-                
-                # Essayer d'ordonnancer avec la relaxation courante
-                for activity in ready_activities:
-                    start_time = max(float(current_time), float(activity.earliest_start))
-                    
-                    can_schedule, assigned_resources = self.find_available_resources_with_relaxation(
-                        activity, start_time, resource_schedule, relaxation_level
+        When strict=True (default), no relaxation is applied.
+        The solver advances time when no ready activity can be scheduled,
+        and stops when either all activities are done or no progress is possible.
+        Returns (makespan, schedule). makespan is float('inf') if incomplete.
+        """
+        current_time = 0
+        completed_activities: set = set()
+        resource_schedule: Dict[int, List[Tuple]] = defaultdict(list)
+        schedule: List[Tuple] = []
+        max_iterations = 50000
+        iterations = 0
+        stagnation_count = 0
+
+        while (len(completed_activities) < len(self.instance.activities)
+               and iterations < max_iterations):
+            iterations += 1
+            scheduled_any = False
+
+            # Collect ready activities (all predecessors done)
+            ready_activities = [
+                a for a in self.instance.activities
+                if a.id not in completed_activities
+                and all(p in completed_activities for p in a.predecessors)
+            ]
+
+            if not ready_activities:
+                return SchedulingResult(
+                    False,
+                    float('inf'),
+                    schedule,
+                    "PRECEDENCE_DEADLOCK",
+                    details={"scheduled_task_ids": sorted(completed_activities)},
+                )
+
+            # Apply priority rule (deterministic tie-break by id)
+            if priority_name == "EST":
+                ready_activities.sort(key=lambda a: (a.earliest_start, a.id))
+            elif priority_name == "LFT":
+                ready_activities.sort(key=lambda a: (a.latest_finish, a.id))
+            elif priority_name in ("MSLF", "MNSLK"):
+                ready_activities.sort(key=lambda a: (a.slack, a.id))
+            elif priority_name == "SPT":
+                ready_activities.sort(key=lambda a: (a.duration, a.id))
+            elif priority_name == "LPT":
+                ready_activities.sort(key=lambda a: (-a.duration, a.id))
+            elif priority_name == "FCFS":
+                ready_activities.sort(key=lambda a: a.id)
+            elif priority_name == "LST":
+                ready_activities.sort(key=lambda a: (a.latest_start, a.id))
+            elif priority_name == "GRPW":
+                ready_activities.sort(key=lambda a: (-a.grpw, a.id))
+            elif priority_name == "GRPW*":
+                ready_activities.sort(key=lambda a: (-a.grpw_star, a.id))
+            elif priority_name == "MIS":
+                ready_activities.sort(key=lambda a: (-a.mis, a.id))
+
+            for activity in ready_activities:
+                predecessor_finish = max(
+                    (entry[2] for entry in schedule if entry[0] in activity.predecessors),
+                    default=0,
+                )
+                start_time = max(
+                    float(current_time),
+                    float(activity.earliest_start),
+                    float(predecessor_finish),
+                )
+                try:
+                    slots = expand_required_worker_slots(activity)
+                except WorkerSlotParseError as error:
+                    return SchedulingResult(
+                        False,
+                        float('inf'),
+                        schedule,
+                        "INVALID_INPUT_FORMAT",
+                        activity.id,
+                        error.to_dict(),
                     )
-                    
-                    if can_schedule:
-                        end_time = start_time + activity.duration
-                        schedule.append((activity.id, start_time, end_time, assigned_resources))
-                        
-                        # Marquer les ressources comme occupées
-                        for res_id in assigned_resources:
-                            resource_schedule[res_id].append((start_time, end_time))
-                        
-                        completed_activities.add(activity.id)
-                        scheduled_any = True
-                        stagnation_count = 0
-                        current_time = max(current_time, start_time)
-                        break
-                
-                if not scheduled_any:
-                    # Avancer le temps intelligemment
-                    next_time = current_time + 1
-                    
-                    # Chercher le prochain moment où une ressource se libère
-                    for resource_times in resource_schedule.values():
-                        for _, end_time in resource_times:
-                            if end_time > current_time:
-                                next_time = min(next_time, end_time)
-                    
-                    current_time = next_time
-                    stagnation_count += 1
-                    
-                    # Éviter la stagnation excessive
-                    if stagnation_count > 1000:
-                        break
-            
-            # Si toutes les activités sont ordonnancées, retourner le résultat
-            if len(completed_activities) == len(self.instance.activities):
-                makespan = max(end_time for _, _, end_time, _ in schedule) if schedule else 0
-                return makespan, schedule
-        
-        # Si échec même avec relaxation maximale, retourner une solution partielle
-        makespan = max(end_time for _, _, end_time, _ in schedule) if schedule else 0
-        return makespan, schedule
-    
-    def schedule_with_priority(self, priority_name: str, strict: bool = True) -> Tuple[int, List]:
-        """Version améliorée utilisant la relaxation progressive ou le mode strict"""
+
+                static_assignment = find_distinct_resource_assignment(
+                    slots, self.instance.resources
+                )
+                if not static_assignment.success:
+                    return SchedulingResult(
+                        False,
+                        float('inf'),
+                        schedule,
+                        "TASK_RESOURCE_ASSIGNMENT_INFEASIBLE",
+                        activity.id,
+                        {
+                            "required_slots": [slot.to_dict() for slot in slots],
+                            "eligible_resources_per_slot": (
+                                static_assignment.eligible_resources_per_slot
+                            ),
+                        },
+                    )
+
+                assignment = self.find_available_resources_strict(
+                    activity, start_time, resource_schedule
+                )
+                if assignment.success:
+                    end_time = start_time + activity.duration
+                    schedule.append(
+                        (activity.id, start_time, end_time, assignment.assignments)
+                    )
+                    for res_id in assignment.assignments:
+                        resource_schedule[res_id].append((start_time, end_time))
+                    completed_activities.add(activity.id)
+                    scheduled_any = True
+                    stagnation_count = 0
+                    current_time = max(current_time, start_time)
+                    break  # Restart priority sort each time an activity is scheduled
+
+            if not scheduled_any:
+                # Advance time to next resource release
+                next_times = [
+                    end_t
+                    for times in resource_schedule.values()
+                    for _, end_t in times
+                    if end_t > current_time
+                ]
+                if next_times:
+                    current_time = min(next_times)
+                else:
+                    current_time += 1
+                stagnation_count += 1
+                if stagnation_count > 2000:
+                    break  # Genuine deadlock
+
+        if len(completed_activities) == len(self.instance.activities):
+            makespan = max(end_t for _, _, end_t, _ in schedule) if schedule else 0
+            return SchedulingResult(True, makespan, schedule)
+
+        # Incomplete schedule – return inf to signal failure
+        return SchedulingResult(
+            False,
+            float('inf'),
+            schedule,
+            "SCHEDULER_ITERATION_LIMIT",
+            details={"iterations": iterations},
+        )
+
+    def schedule_with_priority(
+        self, priority_name: str, strict: bool = True
+    ) -> SchedulingResult:
+        """Public entry point. strict parameter kept for API compatibility."""
         return self.schedule_with_priority_improved(priority_name, strict=strict)
 
 
@@ -442,7 +465,7 @@ def run_algorithms_on_instance(instance_path: str, algorithms: List[str]) -> Dic
         
         for alg in algorithms:
             try:
-                makespan, schedule = scheduler.schedule_with_priority(alg, strict=True)
+                makespan, schedule = scheduler.schedule_with_priority(alg)
                 results[alg] = {
                     'makespan': makespan,
                     'schedule': schedule,

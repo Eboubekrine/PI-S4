@@ -1,24 +1,17 @@
-import sys
-import os
-from typing import List, Tuple, Dict, Any
+"""Strict, slot-aware validation for MSRCPSP schedules."""
 
-# Ajouter le répertoire parent au chemin pour pouvoir importer msrcpsp_final
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
+from typing import Any, Dict, List, Tuple
 
-try:
-    from msrcpsp_final import ProjectInstance, Activity, Resource
-except ImportError:
-    # Cas où le module n'est pas encore disponible ou lors des tests isolés
-    pass
+from src.worker_slot_parser import WorkerSlotParseError, expand_required_worker_slots
+
 
 class ScheduleValidator:
-    """
-    Validateur strict pour les ordonnancements MSRCPSP.
-    Aucune relaxation n'est permise (les compétences et niveaux doivent être strictement respectés).
-    """
+    """Validate completeness, timing, and exact worker-slot assignments."""
 
     @staticmethod
-    def validate(instance: 'ProjectInstance', schedule: List[Tuple[int, int, int, List[int]]], expected_makespan: float) -> Dict[str, Any]:
+    def validate(
+        instance: Any, schedule: List[Tuple], expected_makespan: float
+    ) -> Dict[str, Any]:
         result = {
             "is_valid": True,
             "errors": [],
@@ -28,125 +21,149 @@ class ScheduleValidator:
             "resource_conflicts": 0,
             "skill_violations": 0,
             "level_violations": 0,
-            "computed_makespan": 0
+            "assignment_violations": 0,
+            "computed_makespan": 0,
         }
 
-        # 1 & 2. Vérifier que toutes les activités sont ordonnancées exactement une fois
-        scheduled_activity_ids = [s[0] for s in schedule]
-        if len(set(scheduled_activity_ids)) != len(scheduled_activity_ids):
+        def error(message: str) -> None:
             result["is_valid"] = False
-            result["errors"].append("Duplicate activities found in schedule.")
-        
-        missing_activities = set(range(instance.num_activities)) - set(scheduled_activity_ids)
-        if missing_activities:
-            result["is_valid"] = False
-            result["errors"].append(f"Missing activities in schedule: {missing_activities}")
+            result["errors"].append(message)
 
-        # Indexer l'ordonnancement par ID d'activité
-        # format: dict[activity_id] = (start_time, end_time, assigned_resources)
-        schedule_dict = {s[0]: (s[1], s[2], s[3]) for s in schedule}
+        activity_by_id = {activity.id: activity for activity in instance.activities}
+        resource_by_id = {resource.id: resource for resource in instance.resources}
+        scheduled_ids = [entry[0] for entry in schedule]
+        duplicate_tasks = sorted(
+            task_id for task_id in set(scheduled_ids) if scheduled_ids.count(task_id) > 1
+        )
+        if duplicate_tasks:
+            error(f"Duplicate activities found in schedule: {duplicate_tasks}")
 
-        # Indexer les ressources
-        resource_dict = {r.id: r for r in instance.resources}
+        unknown_tasks = sorted(set(scheduled_ids) - set(activity_by_id))
+        if unknown_tasks:
+            error(f"Unknown activities in schedule: {unknown_tasks}")
 
-        resource_timeline = {r.id: [] for r in instance.resources}
-        max_end_time = 0
+        missing = sorted(set(activity_by_id) - set(scheduled_ids))
+        if missing:
+            error(f"Missing activities in schedule: {missing}")
 
-        for act_id, (start, end, res_ids) in schedule_dict.items():
-            activity = instance.activities[act_id]
+        schedule_by_id = {
+            task_id: (start, end, list(resource_ids))
+            for task_id, start, end, resource_ids in schedule
+            if task_id in activity_by_id
+        }
+        resource_timeline: Dict[int, List[Tuple[float, float, int]]] = {}
 
-            # 9 & 10. Cohérence des temps et de la durée
+        for task_id, (start, end, resource_ids) in schedule_by_id.items():
+            activity = activity_by_id[task_id]
+            if start < 0:
+                error(f"Task {task_id} starts before time zero: {start}.")
             if end < start:
-                result["is_valid"] = False
-                result["errors"].append(f"Activity {act_id} ends before it starts.")
-            
-            if (end - start) != activity.duration:
-                result["is_valid"] = False
-                result["errors"].append(f"Activity {act_id} duration mismatch. Expected {activity.duration}, got {end - start}.")
+                error(f"Task {task_id} ends before it starts ({start} -> {end}).")
+            if end - start != activity.duration:
+                error(
+                    f"Task {task_id} duration is {end - start}; expected "
+                    f"{activity.duration}."
+                )
 
-            max_end_time = max(max_end_time, end)
+            for predecessor_id in activity.predecessors:
+                if predecessor_id not in schedule_by_id:
+                    continue
+                predecessor_end = schedule_by_id[predecessor_id][1]
+                if start < predecessor_end:
+                    result["precedence_violations"] += 1
+                    error(
+                        f"Task {task_id} starts at {start} before predecessor "
+                        f"{predecessor_id} finishes at {predecessor_end}."
+                    )
 
-            # 3 & 4. Vérification des précédences
-            for pred_id in activity.predecessors:
-                if pred_id in schedule_dict:
-                    pred_end = schedule_dict[pred_id][1]
-                    if start < pred_end:
-                        result["is_valid"] = False
-                        result["precedence_violations"] += 1
-                        result["errors"].append(f"Precedence violation: Activity {act_id} starts at {start} before predecessor {pred_id} finishes at {pred_end}.")
-                else:
-                    # Traité par la vérification des activités manquantes
-                    pass
+            try:
+                slots = expand_required_worker_slots(activity)
+            except WorkerSlotParseError as parse_error:
+                result["assignment_violations"] += 1
+                error(str(parse_error))
+                continue
 
-            # Vérification des ressources
-            if activity.duration > 0:
-                for res_id in res_ids:
-                    if res_id not in resource_dict:
-                        result["is_valid"] = False
-                        result["errors"].append(f"Activity {act_id} assigned to unknown resource {res_id}.")
-                        continue
-                    
-                    # 5 & 6. Chevauchement des ressources
-                    for (r_start, r_end, r_act_id) in resource_timeline[res_id]:
-                        if not (end <= r_start or start >= r_end):
-                            result["is_valid"] = False
-                            result["resource_conflicts"] += 1
-                            result["errors"].append(f"Resource {res_id} overlap between activity {act_id} and {r_act_id}.")
-                    
-                    resource_timeline[res_id].append((start, end, act_id))
+            if len(resource_ids) != len(slots):
+                result["assignment_violations"] += 1
+                error(
+                    f"Task {task_id} requires {len(slots)} worker slots, but "
+                    f"{len(resource_ids)} resources were assigned."
+                )
 
-                # 7 & 8. Vérification des compétences et niveaux
-                # Les ressources assignées doivent couvrir collectivement les exigences de l'activité
-                for skill_idx, req_count in enumerate(activity.skill_requirements):
-                    if req_count > 0:
-                        capable_resources = 0
-                        req_level = activity.skill_level_requirements[skill_idx] if skill_idx < len(activity.skill_level_requirements) else 0
+            duplicate_resources = sorted(
+                resource_id
+                for resource_id in set(resource_ids)
+                if resource_ids.count(resource_id) > 1
+            )
+            if duplicate_resources:
+                result["assignment_violations"] += 1
+                error(
+                    f"Task {task_id} reuses resources across worker slots: "
+                    f"{duplicate_resources}."
+                )
 
-                        for res_id in res_ids:
-                            if res_id in resource_dict:
-                                res = resource_dict[res_id]
-                                has_skill = (skill_idx < len(res.skills) and res.skills[skill_idx] > 0)
-                                has_level = True
-                                if req_level > 0:
-                                    res_level = res.skill_levels[skill_idx] if skill_idx < len(res.skill_levels) else 0
-                                    if res_level < req_level:
-                                        has_level = False
+            for slot, resource_id in zip(slots, resource_ids):
+                resource = resource_by_id.get(resource_id)
+                if resource is None:
+                    result["assignment_violations"] += 1
+                    error(
+                        f"Task {task_id}, skill {slot.skill_index}, slot "
+                        f"{slot.slot_index} uses unknown resource {resource_id}."
+                    )
+                    continue
+                if (
+                    slot.skill_index >= len(resource.skills)
+                    or resource.skills[slot.skill_index] <= 0
+                ):
+                    result["skill_violations"] += 1
+                    error(
+                        f"Task {task_id}, skill {slot.skill_index}, slot "
+                        f"{slot.slot_index} is assigned resource {resource_id}, "
+                        "which does not possess the skill."
+                    )
+                    continue
+                resource_level = (
+                    resource.skill_levels[slot.skill_index]
+                    if slot.skill_index < len(resource.skill_levels)
+                    else 0
+                )
+                if resource_level < slot.required_level:
+                    result["level_violations"] += 1
+                    error(
+                        f"Task {task_id}, skill {slot.skill_index}, slot "
+                        f"{slot.slot_index} requires level >= {slot.required_level}, "
+                        f"but assigned resource {resource_id} has level "
+                        f"{resource_level}."
+                    )
 
-                                if has_skill and has_level:
-                                    capable_resources += 1
-                        
-                        if capable_resources < req_count:
-                            result["is_valid"] = False
-                            
-                            # Vérifier si c'est un problème de compétence ou de niveau
-                            level_issue = False
-                            skill_issue = False
-                            # Compter combien ont la compétence sans le niveau
-                            skills_without_level = 0
-                            for res_id in res_ids:
-                                if res_id in resource_dict:
-                                    res = resource_dict[res_id]
-                                    if skill_idx < len(res.skills) and res.skills[skill_idx] > 0:
-                                        skills_without_level += 1
-                            
-                            if skills_without_level >= req_count:
-                                result["level_violations"] += 1
-                                result["errors"].append(f"Activity {act_id} skill {skill_idx} level violation. Needed {req_count} at level {req_level}.")
-                            else:
-                                result["skill_violations"] += 1
-                                result["errors"].append(f"Activity {act_id} skill {skill_idx} coverage violation. Needed {req_count}, got {capable_resources}.")
+            for resource_id in set(resource_ids):
+                if resource_id in resource_by_id:
+                    resource_timeline.setdefault(resource_id, []).append(
+                        (start, end, task_id)
+                    )
 
-        # 11 & 12. Vérification du makespan
-        result["computed_makespan"] = max_end_time
-        
-        # Le schedule est considéré invalide si le expected_makespan != max_end_time 
-        # (sauf si expected_makespan est None ou inf, signifiant un échec d'ordonnancement attendu)
-        if expected_makespan != float('inf') and expected_makespan is not None:
-            if max_end_time != expected_makespan:
-                result["is_valid"] = False
-                result["errors"].append(f"Makespan mismatch. Schedule max end time is {max_end_time}, expected {expected_makespan}.")
+        for resource_id, intervals in resource_timeline.items():
+            ordered = sorted(intervals)
+            for index, (start, end, task_id) in enumerate(ordered):
+                for other_start, other_end, other_task_id in ordered[index + 1:]:
+                    if other_start >= end:
+                        break
+                    if start < other_end and other_start < end:
+                        result["resource_conflicts"] += 1
+                        error(
+                            f"Resource {resource_id} overlaps: task {task_id} "
+                            f"[{start}, {end}) and task {other_task_id} "
+                            f"[{other_start}, {other_end})."
+                        )
 
-        if not result["is_valid"]:
-            result["computed_makespan"] = None
-
+        computed_makespan = max(
+            (end for _, _, end, _ in schedule), default=0
+        )
+        result["computed_makespan"] = computed_makespan
+        if expected_makespan is not None and expected_makespan != float("inf"):
+            if computed_makespan != expected_makespan:
+                error(
+                    f"Makespan mismatch: schedule ends at {computed_makespan}, "
+                    f"expected {expected_makespan}."
+                )
         return result

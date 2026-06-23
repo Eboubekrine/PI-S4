@@ -40,3 +40,24 @@ Implemented Rules: `EST`, `LFT`, `MSLF`, `MNSLK`, `SPT`, `LPT`, `FCFS`, `LST`, `
 - **Schedule Validation:** Solver employs a progressive relaxation mechanism that allows invalid assignments or ignores levels to find a solution. This invalidates scientific metrics and requires a strict mode.
 - **Ambiguous Rules:** `MNSLK` lacks a distinct definition.
 - **Metrics Calculation:** Needs standardization on True Subset Accuracy, Hit Rate, and Regret.
+
+## 8. Skill-Level Slot Mapping Correction
+
+The `Skill Level Requirements Module` is a flattened worker-slot list. For each
+skill, its worker levels are selected using the cumulative sum of preceding
+skill counts. It is scientifically invalid to index this list directly with a
+skill index. The strict scheduler, static feasibility checker, and validator
+now share one mapping and exact bipartite-matching implementation.
+
+A scan of all 6,600 repository instances found zero activities for which
+`len(skill_level_requirements) != sum(skill_requirements)`. This is corpus
+evidence, not a substitute for an external format specification.
+
+Dataset outcomes distinguish `INFEASIBLE_INSTANCE_STATIC` from
+`SCHEDULER_FAILURE`. Static infeasibility proves only that an individual task
+cannot be staffed with distinct qualified resources in isolation. No global
+claim is made by summing demand across tasks that may run at different times.
+
+Strict label generation requires every task to be scheduled and every priority
+rule result to pass independent validation. Relaxed assignments are
+non-scientific diagnostic output and are never eligible for ML labels.
