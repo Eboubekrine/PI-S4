@@ -9,3 +9,22 @@ To maintain functionality and experiment reproducibility, the solver treats MNSL
 
 ## Strict Validation Constraints
 The original solver implementation featured a progressive relaxation strategy (e.g., ignoring skill level requirements if no suitable resource was found) to prevent scheduling deadlocks. For scientific dataset generation, this relaxation logic was deemed a threat to dataset integrity. The system now enforces a strict mode where missing skills or insufficient levels will lead to a failed schedule (`makespan = null`). This is a necessary limitation to avoid corrupting the machine learning pipeline with suboptimal or invalid data.
+
+## Worker-Slot Levels and Feasibility
+
+Skill-level requirements are assumed to be ordered by skill and flattened by
+worker slot. The required length is exactly the sum of the per-skill worker
+counts. This interpretation is verified across the repository corpus and in
+the parser, but the repository does not include an authoritative upstream file
+format specification.
+
+The feasibility pre-check is deliberately limited to exact staffing of each
+activity in isolation. Passing it does not prove that a priority rule will find
+a temporal schedule. Failing it is reported as `INFEASIBLE_INSTANCE_STATIC`;
+a later construction failure is `SCHEDULER_FAILURE`. Some MSLIB instances may
+therefore be excluded under strict constraints without being described as
+solver failures.
+
+Relaxed scheduling is diagnostic-only. It cannot be selected by
+`makespan_calculator.py`, and relaxed or incomplete schedules must not enter
+the final machine-learning dataset.

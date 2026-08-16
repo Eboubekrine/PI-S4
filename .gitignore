@@ -1,0 +1,14 @@
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+
+# Disposable local verification outputs
+outputs/verification/
+outputs/reports/diag_script.py
+outputs/reports/strict_generation_diagnostic.json
+outputs/reports/strict_generation_diagnostic.md
+outputs/reports/codex_continue_smoke.json
+outputs/reports/codex_continue_smoke.md
+outputs/datasets/
+outputs/models/
+.tmp_xgboost_wheels/

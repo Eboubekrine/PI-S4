@@ -1,0 +1,60 @@
+{
+  "installation": {
+    "install_command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip install --no-deps .tmp_xgboost_wheels\\xgboost_cpu-3.3.0-py3-none-win_amd64.whl",
+    "selected_package": "xgboost-cpu",
+    "selected_version": "3.3.0",
+    "verified_import": true,
+    "wheel_exists": true,
+    "wheel_filename": "xgboost_cpu-3.3.0-py3-none-win_amd64.whl",
+    "wheel_size_bytes": 2200747,
+    "xgboost_import_error": null,
+    "xgboost_module": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\xgboost\\__init__.py",
+    "xgboost_version": "3.3.0"
+  },
+  "package_index": {
+    "xgboost_cpu_versions": {
+      "command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip index versions xgboost-cpu",
+      "returncode": 0,
+      "stderr": "[notice] A new release of pip is available: 25.3 -> 26.1.2\n[notice] To update, run: python.exe -m pip install --upgrade pip",
+      "stdout": "xgboost-cpu (3.3.0)\nAvailable versions: 3.3.0, 3.2.0, 3.1.3, 3.1.2, 3.1.1, 3.1.0, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1, 3.0.0, 2.1.4, 2.1.3, 2.1.2, 2.1.1\n  INSTALLED: 3.3.0\n  LATEST:    3.3.0"
+    },
+    "xgboost_versions": {
+      "command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip index versions xgboost",
+      "returncode": 0,
+      "stderr": "WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ConnectTimeoutError(<pip._vendor.urllib3.connection.HTTPSConnection object at 0x0000025E9DE69E80>, 'Connection to pypi.org timed out. (connect timeout=15)')': /simple/xgboost/\n\n[notice] A new release of pip is available: 25.3 -> 26.1.2\n[notice] To update, run: python.exe -m pip install --upgrade pip",
+      "stdout": "xgboost (3.3.0)\nAvailable versions: 3.3.0, 3.2.0, 3.1.3, 3.1.2, 3.1.1, 3.1.0, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1, 3.0.0, 2.1.4, 2.1.3, 2.1.2, 2.1.1, 2.1.0, 2.0.3, 2.0.2, 2.0.1, 2.0.0, 1.7.6, 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7.0.post0, 1.6.2, 1.6.1, 1.6.0, 1.5.2, 1.5.1, 1.5.0, 1.4.2, 1.4.1, 1.4.0, 1.3.3, 1.3.2, 1.3.1, 1.3.0.post0, 1.2.1, 1.2.0, 1.1.1, 1.1.0, 1.0.2, 1.0.1, 1.0.0, 0.90, 0.82, 0.81, 0.80, 0.72.1, 0.71, 0.7.post4, 0.7.post3"
+    }
+  },
+  "pip": {
+    "cache_dir": {
+      "command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip cache dir",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "c:\\users\\aboubekrine\\appdata\\local\\pip\\cache"
+    },
+    "config": {
+      "command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip config list -v",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "For variant 'global', will try loading 'C:\\ProgramData\\pip\\pip.ini'\nFor variant 'user', will try loading 'C:\\Users\\Aboubekrine\\pip\\pip.ini'\nFor variant 'user', will try loading 'C:\\Users\\Aboubekrine\\AppData\\Roaming\\pip\\pip.ini'\nFor variant 'site', will try loading 'C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\pip.ini'"
+    },
+    "version": {
+      "command": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -m pip --version",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "pip 25.3 from C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\pip (python 3.13)"
+    }
+  },
+  "prior_timeout_diagnosis": {
+    "compatible_wheel_found": "xgboost_cpu-3.3.0-py3-none-win_amd64.whl",
+    "likely_cause": "Prior blind installs targeted the larger xgboost distribution and exceeded command timeouts under very low download throughput, not Python ABI incompatibility or unavailable index.",
+    "observed_cpu_wheel_download": "2.2 MB at about 30.0 kB/s, completed in about 92 seconds according to pip output."
+  },
+  "python": {
+    "bits": 64,
+    "executable": "C:\\Users\\Aboubekrine\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "version": "3.13.2"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "best_makespan": {
+    "max": 204.0,
+    "mean": 58.33846153846154,
+    "median": 50.0,
+    "min": 12.0
+  },
+  "examples": [
+    {
+      "best_makespan": 159.0,
+      "instance": "MSLIB_Set1_1000",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "optimal_rules": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "threshold_1pct": 160.59
+    },
+    {
+      "best_makespan": 179.0,
+      "instance": "MSLIB_Set1_1001",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "optimal_rules": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "threshold_1pct": 180.79
+    },
+    {
+      "best_makespan": 176.0,
+      "instance": "MSLIB_Set1_1002",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "optimal_rules": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "threshold_1pct": 177.76
+    },
+    {
+      "best_makespan": 148.0,
+      "instance": "MSLIB_Set1_1003",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "optimal_rules": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "threshold_1pct": 149.48
+    },
+    {
+      "best_makespan": 176.0,
+      "instance": "MSLIB_Set1_1004",
+      "labels": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "optimal_rules": [
+        "EST",
+        "LFT",
+        "MSLF",
+        "MNSLK",
+        "SPT",
+        "LPT",
+        "FCFS",
+        "LST",
+        "GRPW",
+        "GRPW*",
+        "MIS"
+      ],
+      "threshold_1pct": 177.76
+    }
+  ],
+  "instances": 520,
+  "label_cardinality": {
+    "max": 11,
+    "mean": 2.0,
+    "median": 1.0,
+    "min": 1
+  },
+  "label_distribution": {
+    "EST": 238,
+    "FCFS": 48,
+    "GRPW": 157,
+    "GRPW*": 160,
+    "LFT": 60,
+    "LPT": 55,
+    "LST": 195,
+    "MIS": 38,
+    "MNSLK": 29,
+    "MSLF": 29,
+    "SPT": 31
+  },
+  "optimal_rule_distribution": {
+    "EST": 238,
+    "FCFS": 46,
+    "GRPW": 154,
+    "GRPW*": 157,
+    "LFT": 57,
+    "LPT": 52,
+    "LST": 194,
+    "MIS": 37,
+    "MNSLK": 28,
+    "MSLF": 28,
+    "SPT": 30
+  },
+  "rule_order": [
+    "EST",
+    "LFT",
+    "MSLF",
+    "MNSLK",
+    "SPT",
+    "LPT",
+    "FCFS",
+    "LST",
+    "GRPW",
+    "GRPW*",
+    "MIS"
+  ],
+  "source_results_dir": "outputs\\datasets\\strict_520_seed_42\\makespan_details",
+  "tolerance_percent": 1.0
+}
